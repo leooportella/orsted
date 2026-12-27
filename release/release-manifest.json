@@ -1,8 +1,30 @@
 {
  "schema": 2,
- "signature": {"key": "release-2026", "value": "/yTsuWP5SkidV2bNId7rkwdKyNRVGktICMvl4cZgZTXJtRA7LnVfOLlcd4qhj5L9X9kHDCjdFmiZy8H5psviAA=="},
- "serial": 29972324,
+ "signature": {"key": "release-2026", "value": "ycT9RSHy7H9QxL7HqoZ088PK3xpGch7Nsay6bkch3hNKDqGOMkMVq1SL754s3wNqSHPUxPQD4LOpFAZwFaU5AQ=="},
+ "serial": 29973272,
  "launcher": [
+  {
+   "version": "0.5.1",
+   "channel": "stable",
+   "date": "2026-12-27",
+   "notes": "- Works the same as 0.5.0, and replaces it.\n- Install, update, repair and remove each Orsted tool on its own.\n- Updates show what changed, and are installed only when you ask.\n- Go back to an earlier version at any time. Your settings are kept.\n- New Orsted tools appear here by themselves.",
+   "packages": {
+    "macos-arm64": {
+     "file": "Orsted-Launcher-0.5.1-macOS-arm64.dmg",
+     "url": "https://github.com/leooportella/orsted/releases/download/launcher-v0.5.1/Orsted-Launcher-0.5.1-macOS-arm64.dmg",
+     "sha256": "03141c5710597a7fc2a39d6a6f98a52c494861f59517a3b382c292214ace93ec",
+     "size": 4342481,
+     "minimumOS": "14.0"
+    },
+    "windows-x64": {
+     "file": "Orsted-Launcher-0.5.1-Windows-x64.exe",
+     "url": "https://github.com/leooportella/orsted/releases/download/launcher-v0.5.1/Orsted-Launcher-0.5.1-Windows-x64.exe",
+     "sha256": "098a37ef32892529438e6fe2946a6a0d5a374001438039a94e8b50f595a9f84d",
+     "size": 2927227,
+     "minimumOS": "10.0.17763"
+    }
+   }
+  },
   {
    "version": "0.5.0",
    "channel": "stable",
@@ -52,6 +74,168 @@
     "support/tracks"
    ],
    "releases": [
+    {
+     "version": "1.4.0",
+     "bundleVersion": "1.4.0",
+     "channel": "stable",
+     "date": "2026-12-27",
+     "notes": "- Nested sequences. Select a nest and track it like any other clip.\n- What is inside can have zooms, effects, changed speed, reversed clips, several cuts or other nests.\n- Captions, texts, images and layers can be attached to a player inside a nest too.\n- Premiere Pro renders the part of the nest that you use, once, before it opens. Its window shows the progress.",
+     "known": [
+      "On Windows the analysis runs on the processor, so it takes longer than on a Mac with Apple silicon."
+     ],
+     "settings": 1,
+     "premiere": {
+      "minimum": "23.0",
+      "verified": {
+       "macos-arm64": [
+        "26.0"
+       ]
+      }
+     },
+     "packages": {
+      "macos-arm64": {
+       "minimumOS": "14.0",
+       "components": [
+        {
+         "id": "engine",
+         "file": "Orsted-Tracker-1.4.0-macOS-arm64-engine.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/Orsted-Tracker-1.4.0-macOS-arm64-engine.tar.gz",
+         "sha256": "3d3b1da5337810a608667b9b827b37c52fb9f991529cb4423bb7e7aa251a1cf0",
+         "size": 101049,
+         "installedSize": 415103,
+         "kind": "archive",
+         "target": "support/engine"
+        },
+        {
+         "id": "runtime",
+         "file": "Orsted-Tracker-1.4.0-macOS-arm64-runtime.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/Orsted-Tracker-1.4.0-macOS-arm64-runtime.tar.gz",
+         "sha256": "f131775b2c894d196f9bc073e39e61407a640b5bd63aa4976b19199ebf355f2e",
+         "size": 163501964,
+         "installedSize": 644064938,
+         "kind": "archive",
+         "target": "support/venv"
+        },
+        {
+         "id": "model-sam2",
+         "file": "sam2.1_hiera_small.pt",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/sam2.1_hiera_small.pt",
+         "sha256": "6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38",
+         "size": 184416285,
+         "installedSize": 184416285,
+         "kind": "file",
+         "target": "support/models/sam2.1_hiera_small.pt"
+        },
+        {
+         "id": "model-tapir",
+         "file": "bootstapir_checkpoint_v2.pt",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/bootstapir_checkpoint_v2.pt",
+         "sha256": "8493c7a69e02c85b9382fbb3c7b8b539b36bc08ede744b9e99feb739a0129f4b",
+         "size": 218886140,
+         "installedSize": 218886140,
+         "kind": "file",
+         "target": "support/models/bootstapir_checkpoint_v2.pt"
+        },
+        {
+         "id": "extension",
+         "file": "Orsted-Tracker-1.4.0-macOS-arm64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/Orsted-Tracker-1.4.0-macOS-arm64-extension.tar.gz",
+         "sha256": "b4eda9394a9533a3d6cc42a305784e78fae14d0059a8de8e6feeb745edbc432c",
+         "size": 208159,
+         "installedSize": 554667,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": [
+        "support/engine/hosted_cursor/server.py",
+        "support/venv/bin/python"
+       ],
+       "obsolete": [
+        "support/python",
+        "support/bin",
+        "support/desinstalar.sh"
+       ],
+       "selfTest": {
+        "runtime": "support/venv",
+        "module": "hosted_cursor.selftest",
+        "path": [
+         "support/engine",
+         "support/engine/third_party"
+        ],
+        "seconds": 600
+       }
+      },
+      "windows-x64": {
+       "minimumOS": "10.0.17763",
+       "components": [
+        {
+         "id": "engine",
+         "file": "Orsted-Tracker-1.4.0-Windows-x64-engine.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/Orsted-Tracker-1.4.0-Windows-x64-engine.tar.gz",
+         "sha256": "3d3b1da5337810a608667b9b827b37c52fb9f991529cb4423bb7e7aa251a1cf0",
+         "size": 101049,
+         "installedSize": 415103,
+         "kind": "archive",
+         "target": "support/engine"
+        },
+        {
+         "id": "runtime",
+         "file": "Orsted-Tracker-1.4.0-Windows-x64-runtime.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/Orsted-Tracker-1.4.0-Windows-x64-runtime.tar.gz",
+         "sha256": "78b54227c966519d75bce6a6d36f2ccb3fcefce12bf2bf187ab9c71e392de8ae",
+         "size": 184943669,
+         "installedSize": 623388696,
+         "kind": "archive",
+         "target": "support/venv"
+        },
+        {
+         "id": "model-sam2",
+         "file": "sam2.1_hiera_small.pt",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/sam2.1_hiera_small.pt",
+         "sha256": "6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38",
+         "size": 184416285,
+         "installedSize": 184416285,
+         "kind": "file",
+         "target": "support/models/sam2.1_hiera_small.pt"
+        },
+        {
+         "id": "model-tapir",
+         "file": "bootstapir_checkpoint_v2.pt",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/bootstapir_checkpoint_v2.pt",
+         "sha256": "8493c7a69e02c85b9382fbb3c7b8b539b36bc08ede744b9e99feb739a0129f4b",
+         "size": 218886140,
+         "installedSize": 218886140,
+         "kind": "file",
+         "target": "support/models/bootstapir_checkpoint_v2.pt"
+        },
+        {
+         "id": "extension",
+         "file": "Orsted-Tracker-1.4.0-Windows-x64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.0/Orsted-Tracker-1.4.0-Windows-x64-extension.tar.gz",
+         "sha256": "b4eda9394a9533a3d6cc42a305784e78fae14d0059a8de8e6feeb745edbc432c",
+         "size": 208159,
+         "installedSize": 554667,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": [
+        "support/engine/hosted_cursor/server.py",
+        "support/venv/python.exe"
+       ],
+       "selfTest": {
+        "runtime": "support/venv",
+        "module": "hosted_cursor.selftest",
+        "path": [
+         "support/engine",
+         "support/engine/third_party"
+        ],
+        "seconds": 1200
+       }
+      }
+     }
+    },
     {
      "version": "1.3.0",
      "bundleVersion": "1.3.0",
@@ -246,6 +430,59 @@
    ],
    "releases": [
     {
+     "version": "0.4.1",
+     "bundleVersion": "0.4.1",
+     "channel": "stable",
+     "date": "2026-12-27",
+     "notes": "- Works the same as 0.4.0, and replaces it.\n- Find effects, presets and transitions by typing, and apply them to the selected clips.\n- Favorites, aliases, recent items and Repeat Last.\n- A small gear next to the search field opens Settings.",
+     "known": [
+      "Presets with text, masks or LUTs are listed but must be applied from the Effects panel."
+     ],
+     "settings": 1,
+     "premiere": {
+      "minimum": "23.0",
+      "verified": {
+       "macos-arm64": [
+        "26.0"
+       ]
+      }
+     },
+     "packages": {
+      "macos-arm64": {
+       "minimumOS": "14.0",
+       "components": [
+        {
+         "id": "extension",
+         "file": "Orsted-Quick-Search-0.4.1-macOS-arm64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/quick-search-v0.4.1/Orsted-Quick-Search-0.4.1-macOS-arm64-extension.tar.gz",
+         "sha256": "a4643ef5613906d0c35812cc4c9c71b24a7cebfa422913d3e5eb0360061ce7f0",
+         "size": 987771,
+         "installedSize": 2064474,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": []
+      },
+      "windows-x64": {
+       "minimumOS": "10.0.17763",
+       "components": [
+        {
+         "id": "extension",
+         "file": "Orsted-Quick-Search-0.4.1-Windows-x64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/quick-search-v0.4.1/Orsted-Quick-Search-0.4.1-Windows-x64-extension.tar.gz",
+         "sha256": "b4f8ecc14339c89377c07ec58db517a815a8aa1cbfafda9550309146a85db3ae",
+         "size": 275504,
+         "installedSize": 575402,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": []
+      }
+     }
+    },
+    {
      "version": "0.4.0",
      "bundleVersion": "0.4.0",
      "channel": "stable",
@@ -327,6 +564,151 @@
     "support/history.json"
    ],
    "releases": [
+    {
+     "version": "0.2.2",
+     "bundleVersion": "0.2.2",
+     "channel": "stable",
+     "date": "2026-12-27",
+     "notes": "- Works the same as 0.2.1, and replaces it.\n- Copy a link, press one shortcut, and the video or audio arrives in your project.\n- Preview, trim, and choose the format before you download.",
+     "known": [
+      "Sites change without notice. If a site stops working, use Settings > Advanced > Update."
+     ],
+     "settings": 1,
+     "premiere": {
+      "minimum": "23.0",
+      "verified": {
+       "macos-arm64": [
+        "26.0"
+       ]
+      }
+     },
+     "packages": {
+      "macos-arm64": {
+       "minimumOS": "14.0",
+       "components": [
+        {
+         "id": "runtime",
+         "file": "Orsted-Downloader-0.2.2-macOS-arm64-runtime.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/downloader-v0.2.2/Orsted-Downloader-0.2.2-macOS-arm64-runtime.tar.gz",
+         "sha256": "e5d3c32107258dca4a56c004c2b02b6619a92b495c4a9f1cd28adbeebb4e8d9c",
+         "size": 18541008,
+         "installedSize": 52438854,
+         "kind": "archive",
+         "target": "support/runtime"
+        },
+        {
+         "id": "tools",
+         "file": "Orsted-Downloader-0.2.2-macOS-arm64-tools.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/downloader-v0.2.2/Orsted-Downloader-0.2.2-macOS-arm64-tools.tar.gz",
+         "sha256": "9caa647a53ddb03f0e682a339d601a1622caffc8e6326b072449dd4573d52f56",
+         "size": 7387988,
+         "installedSize": 17288309,
+         "kind": "archive",
+         "target": "support/tools"
+        },
+        {
+         "id": "engine",
+         "file": "Orsted-Downloader-0.2.2-macOS-arm64-engine.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/downloader-v0.2.2/Orsted-Downloader-0.2.2-macOS-arm64-engine.tar.gz",
+         "sha256": "54e0f7ef46075b3b47a0773e2e3accef3ecfe2d11a4a592ba8bab83bf608ba74",
+         "size": 7564742,
+         "installedSize": 21746218,
+         "kind": "archive",
+         "target": "support/engine"
+        },
+        {
+         "id": "extension",
+         "file": "Orsted-Downloader-0.2.2-macOS-arm64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/downloader-v0.2.2/Orsted-Downloader-0.2.2-macOS-arm64-extension.tar.gz",
+         "sha256": "b7ba6b1a1369d6ccb74fa13853daa3e11cf8af04f417755a866913faab5a05d5",
+         "size": 1207391,
+         "installedSize": 2865927,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": [
+        "support/runtime/bin/python3.12",
+        "support/tools/ffmpeg",
+        "support/tools/ffprobe",
+        "support/tools/orsted-solver",
+        "support/engine/orsted_downloader/server.py",
+        "support/engine/backend/yt_dlp/version.py"
+       ],
+       "selfTest": {
+        "runtime": "support/runtime",
+        "module": "orsted_downloader.selftest",
+        "path": [
+         "support/engine",
+         "support/engine/backend"
+        ],
+        "seconds": 180
+       }
+      },
+      "windows-x64": {
+       "minimumOS": "10.0.17763",
+       "components": [
+        {
+         "id": "runtime",
+         "file": "Orsted-Downloader-0.2.2-Windows-x64-runtime.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/downloader-v0.2.2/Orsted-Downloader-0.2.2-Windows-x64-runtime.tar.gz",
+         "sha256": "e0168b20ab09d9756bc103970c16514745f2a0f27df25e9e256a102a377d339f",
+         "size": 13539081,
+         "installedSize": 41047476,
+         "kind": "archive",
+         "target": "support/runtime"
+        },
+        {
+         "id": "tools",
+         "file": "Orsted-Downloader-0.2.2-Windows-x64-tools.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/downloader-v0.2.2/Orsted-Downloader-0.2.2-Windows-x64-tools.tar.gz",
+         "sha256": "dfe0ef73e0795f6b7402ef46ca13609f3ec27ee507c3c8d6ed616dca9faa3233",
+         "size": 11217522,
+         "installedSize": 29476818,
+         "kind": "archive",
+         "target": "support/tools"
+        },
+        {
+         "id": "engine",
+         "file": "Orsted-Downloader-0.2.2-Windows-x64-engine.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/downloader-v0.2.2/Orsted-Downloader-0.2.2-Windows-x64-engine.tar.gz",
+         "sha256": "54e0f7ef46075b3b47a0773e2e3accef3ecfe2d11a4a592ba8bab83bf608ba74",
+         "size": 7564742,
+         "installedSize": 21746218,
+         "kind": "archive",
+         "target": "support/engine"
+        },
+        {
+         "id": "extension",
+         "file": "Orsted-Downloader-0.2.2-Windows-x64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/downloader-v0.2.2/Orsted-Downloader-0.2.2-Windows-x64-extension.tar.gz",
+         "sha256": "3ed11b4958f4dc9faa66206672924114f9fc8ece73153c0afdb6cbd50a87d284",
+         "size": 278016,
+         "installedSize": 566728,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": [
+        "support/runtime/python.exe",
+        "support/tools/ffmpeg.exe",
+        "support/tools/ffprobe.exe",
+        "support/tools/orsted-solver.exe",
+        "support/engine/orsted_downloader/server.py",
+        "support/engine/backend/yt_dlp/version.py"
+       ],
+       "selfTest": {
+        "runtime": "support/runtime",
+        "module": "orsted_downloader.selftest",
+        "path": [
+         "support/engine",
+         "support/engine/backend"
+        ],
+        "seconds": 300
+       }
+      }
+     }
+    },
     {
      "version": "0.2.1",
      "bundleVersion": "0.2.1",

@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "signature": {"key": "release-2026", "value": "EwShNszvYmeg2VGi/rQmw4p3shEJBvRDNEms2UcrmCuiTEybq4zaUP0xN4vJK6gDnlyIE5OqK2+hjZWgVvteAA=="},
- "serial": 29973276,
+ "signature": {"key": "release-2026", "value": "Kt5oW6DKLYxHDBrnYvp48KrpTNOcn4jlwbsfcDIygmWy3aIsMdhbG74KNX1A9SJ16pU08w5p2YCzB9yrW24tAw=="},
+ "serial": 29973434,
  "launcher": [
   {
    "version": "0.5.1",
@@ -75,6 +75,168 @@
     "support/tracks"
    ],
    "releases": [
+    {
+     "version": "1.4.1",
+     "bundleVersion": "1.4.1",
+     "channel": "stable",
+     "date": "2026-12-27",
+     "notes": "- Added interactive preview zoom and panning, making it easier to accurately select and track small objects.\n- Scroll or pinch over the preview to zoom, up to 3200%. Hold Space or the middle mouse button and drag to move.\n- While zoomed, the preview shows the original frame with all of its detail.",
+     "known": [
+      "On Windows the analysis runs on the processor, so it takes longer than on a Mac with Apple silicon."
+     ],
+     "settings": 1,
+     "premiere": {
+      "minimum": "23.0",
+      "verified": {
+       "macos-arm64": [
+        "26.0"
+       ]
+      }
+     },
+     "packages": {
+      "macos-arm64": {
+       "minimumOS": "14.0",
+       "components": [
+        {
+         "id": "engine",
+         "file": "Orsted-Tracker-1.4.1-macOS-arm64-engine.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/Orsted-Tracker-1.4.1-macOS-arm64-engine.tar.gz",
+         "sha256": "64569abade5d2dfc75613e1214ae11bb6d5cf29e6b7b3731d38aae03f98364ea",
+         "size": 101287,
+         "installedSize": 416282,
+         "kind": "archive",
+         "target": "support/engine"
+        },
+        {
+         "id": "runtime",
+         "file": "Orsted-Tracker-1.4.1-macOS-arm64-runtime.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/Orsted-Tracker-1.4.1-macOS-arm64-runtime.tar.gz",
+         "sha256": "f131775b2c894d196f9bc073e39e61407a640b5bd63aa4976b19199ebf355f2e",
+         "size": 163501964,
+         "installedSize": 644064938,
+         "kind": "archive",
+         "target": "support/venv"
+        },
+        {
+         "id": "model-sam2",
+         "file": "sam2.1_hiera_small.pt",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/sam2.1_hiera_small.pt",
+         "sha256": "6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38",
+         "size": 184416285,
+         "installedSize": 184416285,
+         "kind": "file",
+         "target": "support/models/sam2.1_hiera_small.pt"
+        },
+        {
+         "id": "model-tapir",
+         "file": "bootstapir_checkpoint_v2.pt",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/bootstapir_checkpoint_v2.pt",
+         "sha256": "8493c7a69e02c85b9382fbb3c7b8b539b36bc08ede744b9e99feb739a0129f4b",
+         "size": 218886140,
+         "installedSize": 218886140,
+         "kind": "file",
+         "target": "support/models/bootstapir_checkpoint_v2.pt"
+        },
+        {
+         "id": "extension",
+         "file": "Orsted-Tracker-1.4.1-macOS-arm64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/Orsted-Tracker-1.4.1-macOS-arm64-extension.tar.gz",
+         "sha256": "b79cf4c4fc9a8063bd1b2352ae124dd4b50924cfcab17f3f478ba547c68d1a94",
+         "size": 211189,
+         "installedSize": 564536,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": [
+        "support/engine/hosted_cursor/server.py",
+        "support/venv/bin/python"
+       ],
+       "obsolete": [
+        "support/python",
+        "support/bin",
+        "support/desinstalar.sh"
+       ],
+       "selfTest": {
+        "runtime": "support/venv",
+        "module": "hosted_cursor.selftest",
+        "path": [
+         "support/engine",
+         "support/engine/third_party"
+        ],
+        "seconds": 600
+       }
+      },
+      "windows-x64": {
+       "minimumOS": "10.0.17763",
+       "components": [
+        {
+         "id": "engine",
+         "file": "Orsted-Tracker-1.4.1-Windows-x64-engine.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/Orsted-Tracker-1.4.1-Windows-x64-engine.tar.gz",
+         "sha256": "64569abade5d2dfc75613e1214ae11bb6d5cf29e6b7b3731d38aae03f98364ea",
+         "size": 101287,
+         "installedSize": 416282,
+         "kind": "archive",
+         "target": "support/engine"
+        },
+        {
+         "id": "runtime",
+         "file": "Orsted-Tracker-1.4.1-Windows-x64-runtime.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/Orsted-Tracker-1.4.1-Windows-x64-runtime.tar.gz",
+         "sha256": "78b54227c966519d75bce6a6d36f2ccb3fcefce12bf2bf187ab9c71e392de8ae",
+         "size": 184943669,
+         "installedSize": 623388696,
+         "kind": "archive",
+         "target": "support/venv"
+        },
+        {
+         "id": "model-sam2",
+         "file": "sam2.1_hiera_small.pt",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/sam2.1_hiera_small.pt",
+         "sha256": "6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38",
+         "size": 184416285,
+         "installedSize": 184416285,
+         "kind": "file",
+         "target": "support/models/sam2.1_hiera_small.pt"
+        },
+        {
+         "id": "model-tapir",
+         "file": "bootstapir_checkpoint_v2.pt",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/bootstapir_checkpoint_v2.pt",
+         "sha256": "8493c7a69e02c85b9382fbb3c7b8b539b36bc08ede744b9e99feb739a0129f4b",
+         "size": 218886140,
+         "installedSize": 218886140,
+         "kind": "file",
+         "target": "support/models/bootstapir_checkpoint_v2.pt"
+        },
+        {
+         "id": "extension",
+         "file": "Orsted-Tracker-1.4.1-Windows-x64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/tracker-v1.4.1/Orsted-Tracker-1.4.1-Windows-x64-extension.tar.gz",
+         "sha256": "b79cf4c4fc9a8063bd1b2352ae124dd4b50924cfcab17f3f478ba547c68d1a94",
+         "size": 211189,
+         "installedSize": 564536,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": [
+        "support/engine/hosted_cursor/server.py",
+        "support/venv/python.exe"
+       ],
+       "selfTest": {
+        "runtime": "support/venv",
+        "module": "hosted_cursor.selftest",
+        "path": [
+         "support/engine",
+         "support/engine/third_party"
+        ],
+        "seconds": 1200
+       }
+      }
+     }
+    },
     {
      "version": "1.4.0",
      "bundleVersion": "1.4.0",

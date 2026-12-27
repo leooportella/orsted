@@ -227,8 +227,8 @@ const Attach = (() => {
     }
 
     function pointer(e) {
-      const d = window.devicePixelRatio || 1, r = cv.getBoundingClientRect(), b = P.box();
-      return { p: [((e.clientX - r.left) * d - b.x) / b.k, ((e.clientY - r.top) * d - b.y) / b.k], near: 9 * d / b.k, k: b.k / d };
+      const d = window.devicePixelRatio || 1, b = P.box();
+      return { p: View.inside(b, View.pointer(e, cv)), near: 9 * d / b.k, k: b.k / d };
     }
 
     const target = () => A.kind === 'captions' ? A.cap && A.cap.pieces && A.cap : A.kind === 'layer' ? A.layer : A.kind === 'text' ? A.text : A.image;

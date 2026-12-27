@@ -144,6 +144,19 @@ static class PanelTest
         Stage.Check(what + "Clear Cache deletes the preview images", Stage.Until(() => c.Yes(S, "(() => { try { return require('fs').readdirSync(require('path').join(Engine.home, 'cache')).length === 0; } catch (e) { return true; } })()"), 10000), c.Text(S, "document.getElementById('cacheClear').textContent"));
     }
 
+    static void Zoom(string S, string what)
+    {
+        const string Send = "const v = document.getElementById('canvas'), r = v.getBoundingClientRect(), at = (x, y, o) => Object.assign({ clientX: r.left + r.width * x, clientY: r.top + r.height * y, bubbles: true, cancelable: true }, o); ";
+        c.Js(S, "(() => { " + Send + "window.__was = JSON.stringify(__hc.S.st.marks); for (let i = 0; i < 9; i++) v.dispatchEvent(new WheelEvent('wheel', at(.4, .4, { deltaY: -100 }))); })()");
+        Stage.Check(what + "the wheel zooms the preview", Stage.Until(() => c.Yes(S, "__hc.Zoom.at().zoom > 5"), 5000), c.Text(S, "document.getElementById('zoomValue').textContent"));
+        Stage.Check(what + "and the original frame is shown", Stage.Until(() => c.Yes(S, "!!__hc.Detail.at(__hc.S.frame) && __hc.Detail.at(__hc.S.frame).width === __hc.S.info.width"), 20000));
+        Stage.Shot("panel-tracker-zoom");
+        c.Js(S, "(() => { " + Send + "window.__x = __hc.Zoom.at().x; window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); v.dispatchEvent(new MouseEvent('mousedown', at(.5, .5, { button: 0, buttons: 1 }))); window.dispatchEvent(new MouseEvent('mousemove', at(.3, .5, { buttons: 1 }))); window.dispatchEvent(new MouseEvent('mouseup', at(.3, .5, { button: 0 }))); window.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true })); })()");
+        Stage.Check(what + "Space and drag move it, and the selection stays the same", c.Yes(S, "__hc.Zoom.at().x > __x && JSON.stringify(__hc.S.st.marks) === __was && !__hc.S.playing && !__hc.S.drag"));
+        c.Js(S, "document.getElementById('zoomFit').click()");
+        Stage.Check(what + "Fit shows the whole frame", Stage.Until(() => c.Yes(S, "__hc.Zoom.at().zoom === 1"), 5000));
+    }
+
     static void Tracker(string clip, int w, int h, bool whole)
     {
         const string S = "tracker";
@@ -161,6 +174,7 @@ static class PanelTest
             Stage.Until(() => c.Text(S, "__hc.S.st && __hc.S.st.stage") == "ready", 300000);
             c.Js(S, "(() => { const v = document.getElementById('canvas'), r = v.getBoundingClientRect(), p = { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true }; v.dispatchEvent(new MouseEvent('mousedown', p)); window.dispatchEvent(new MouseEvent('mouseup', p)); })()");
             Stage.Check(what + "a click selects the subject", Stage.Until(() => c.Yes(S, "__hc.S.st.marks.length === 1 && !__hc.S.busy"), 120000), c.Text(S, "document.getElementById('noticeText').textContent"));
+            Zoom(S, what);
             c.Js(S, "document.getElementById('track').click()");
             Stage.Check(what + "Track finishes", Stage.Until(() => c.Yes(S, "__hc.S.cam && __hc.S.st.job && __hc.S.st.job.state === 'done'"), 900000), c.Text(S, "JSON.stringify(__hc.S.st.job)"));
             c.Js(S, "document.getElementById('apply').click()");

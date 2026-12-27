@@ -1,7 +1,7 @@
 (() => {
   const fs = require('fs'), path = require('path');
   const $ = id => document.getElementById(id);
-  const TPS = 254016000000, VERSION = '1.4.0';
+  const TPS = 254016000000, VERSION = '1.4.1';
   Log.open(Engine.home, 'panel', VERSION);
   const cv = $('canvas'), cx = cv.getContext('2d'), bar = $('bar'), bx = bar.getContext('2d');
   const prefsFile = path.join(Engine.home, 'prefs.json'), ledgerFile = path.join(Engine.home, 'applied.json');
@@ -79,6 +79,34 @@
     return { clear, want, get, at: i => maps.get(i), any: () => maps.get([...maps.keys()].sort((a, b) => Math.abs(a - S.frame) - Math.abs(b - S.frame))[0]) };
   })();
 
+  const Detail = (() => {
+    const maps = new Map();
+    let due = null, timer = null, quit = null;
+    function stop() { clearTimeout(timer); due = null; if (quit) quit.abort(); quit = null; }
+    function clear() { stop(); maps.forEach(b => b.close()); maps.clear(); }
+    async function get(i) {
+      const sid = S.sid, c = quit = new AbortController();
+      try {
+        const r = await fetch(Engine.frameURL(sid, i) + '&full=1', { signal: c.signal });
+        if (!r.ok) return;
+        const m = await createImageBitmap(await r.blob());
+        if (sid !== S.sid || c.signal.aborted) { m.close(); return; }
+        maps.set(i, m);
+        const keep = Math.max(1, Math.min(3, Math.floor(1e8 / (m.width * m.height * 4))));
+        for (const k of [...maps.keys()]) if (maps.size > keep && k !== i) { maps.get(k).close(); maps.delete(k); }
+        if (i === S.frame) view();
+      } catch (e) {} finally { if (quit === c) quit = null; }
+    }
+    function want(i, wide) {
+      const p = Frames.at(i), run = S.st && S.st.job && S.st.job.state === 'running';
+      if (Zoom.at().zoom <= 1) { if (maps.size || due !== null) clear(); return; }
+      if (maps.has(i) || due === i || !p || S.playing || run || wide <= p.width * 1.05 || !Active.shown()) return;
+      stop(); due = i;
+      timer = setTimeout(() => get(i), 140);
+    }
+    return { clear, want, at: i => maps.get(i) };
+  })();
+
   function notice(text, kind = '', action, fn) {
     $('notice').hidden = !text;
     $('notice').className = kind;
@@ -115,12 +143,97 @@
     draw();
   }
 
-  function box() {
-    const framed = S.view !== 'source' && S.cam;
-    const w = framed ? S.ref.seqW : S.info.width * S.info.par, h = framed ? S.ref.seqH : S.info.height;
-    const k = Math.min(cv.width / w, cv.height / h);
-    return { framed, w, h, k, x: (cv.width - w * k) / 2, y: (cv.height - h * k) / 2 };
-  }
+  const framed = () => S.view !== 'source' && !!S.cam;
+  const room = () => ({ w: cv.width, h: cv.height });
+  const size = () => framed() ? { w: S.ref.seqW, h: S.ref.seqH } : { w: S.info.width * S.info.par, h: S.info.height };
+  const box = () => Object.assign(View.box(room(), size(), Zoom.at()), { framed: framed() });
+
+  const Zoom = (() => {
+    const at = () => views[framed() ? 'framed' : 'source'], menu = $('zoomMenu');
+    let views = { source: View.home(), framed: View.home() }, clip = null, aim = null, last = 0, asked = 0;
+    function set(v) { views[framed() ? 'framed' : 'source'] = v; show(); if (!asked) asked = requestAnimationFrame(() => { asked = 0; view(); }); }
+    function show() {
+      const z = S.sid ? at().zoom : 1;
+      $('zoomValue').textContent = View.label(z);
+      $('zoomValue').disabled = !S.sid; $('zoomFit').disabled = !S.sid || z === 1;
+      menu.querySelectorAll('button').forEach(b => b.classList.toggle('on', Math.abs(b.dataset.z / z - 1) < .005));
+    }
+    function step(t) {
+      if (!aim || !S.sid) { aim = null; return; }
+      const v = at(), left = Math.log(aim.zoom / v.zoom), z = Math.abs(left) < .003 ? aim.zoom : v.zoom * Math.exp(left * (1 - Math.exp(-Math.min(50, Math.max(1, t - last)) / 45)));
+      last = t;
+      set(View.zoom(room(), size(), v, z, aim.p));
+      if (z === aim.zoom) aim = null; else requestAnimationFrame(step);
+    }
+    function to(zoom, p, now) {
+      const z = View.clamp(zoom, 1, View.MAX);
+      if (now) { aim = null; set(View.zoom(room(), size(), at(), z, p)); return; }
+      const idle = !aim;
+      aim = { zoom: z, p };
+      if (idle) { last = performance.now(); requestAnimationFrame(step); }
+    }
+    const goal = () => aim ? aim.zoom : at().zoom;
+    const halt = () => { aim = null; };
+    const fit = () => { if (S.sid) to(1, null); };
+    const pan = (dx, dy) => { halt(); set(View.pan(room(), size(), at(), dx, dy)); };
+    const reset = id => { if (id === clip) return; clip = id; halt(); views = { source: View.home(), framed: View.home() }; };
+    function open(on) {
+      menu.hidden = !on; $('zoomValue').setAttribute('aria-expanded', on);
+      if (!on) return;
+      const r = $('zoomValue').getBoundingClientRect();
+      menu.style.top = r.bottom + 4 + 'px'; menu.style.left = Math.max(4, Math.min(r.left, innerWidth - menu.offsetWidth - 4)) + 'px';
+    }
+    menu.replaceChildren(...View.STEPS.map(z => { const b = document.createElement('button'); b.dataset.z = z; b.setAttribute('role', 'menuitem'); b.textContent = z === 1 ? 'Fit' : View.label(z); b.onclick = () => { open(false); to(z, null); }; return b; }));
+    $('zoomValue').onclick = e => { if (e.detail < 2) open(menu.hidden); };
+    $('zoomValue').ondblclick = () => { open(false); fit(); };
+    $('zoomFit').onclick = fit;
+    window.addEventListener('mousedown', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== $('zoomValue')) open(false); }, true);
+    window.addEventListener('blur', () => open(false));
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { e.stopImmediatePropagation(); open(false); } }, true);
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      if (!S.sid || !e.deltaY) return;
+      Hand.use();
+      const f = View.factor(e), p = View.pointer(e, cv);
+      if (e.ctrlKey) to(at().zoom * f, p, true); else to(goal() * f, p);
+    }, { passive: false });
+    return { at, to, fit, pan, halt, reset, show };
+  })();
+
+  const Hand = (() => {
+    let held = false, used = false, since = 0, from = null;
+    const show = () => { document.body.classList.toggle('hand', held || !!from); document.body.classList.toggle('grab', !!from); };
+    const use = () => { used = true; };
+    function key(down) {
+      if (down) {
+        if (held) return;
+        held = true; used = false; since = Date.now();
+        if (S.drag) { from = { p: View.outside(box(), S.drag.to), button: 0 }; S.drag = null; used = true; view(); }
+        show(); return;
+      }
+      if (!held) return;
+      held = false; show();
+      if (!used && !from && Date.now() - since < 600) play(!S.playing);
+    }
+    function take(e) {
+      if (e.button !== 1 && !(e.button === 0 && held)) return false;
+      e.preventDefault(); used = true;
+      if (S.sid && !S.drag) { Zoom.halt(); from = { p: View.pointer(e, cv), button: e.button }; show(); }
+      return true;
+    }
+    function end() { if (from) { from = null; show(); } }
+    window.addEventListener('mousemove', e => {
+      if (!from) return;
+      if (!(e.buttons & (from.button === 1 ? 4 : 1))) { end(); return; }
+      const p = View.pointer(e, cv);
+      if (S.sid) Zoom.pan(p[0] - from.p[0], p[1] - from.p[1]);
+      from.p = p;
+    });
+    window.addEventListener('mouseup', e => { if (from && e.button === from.button) end(); });
+    window.addEventListener('blur', () => { held = false; end(); show(); });
+    window.addEventListener('keyup', e => { if (e.key === ' ' && held) { e.preventDefault(); key(false); } });
+    return { key, take, use };
+  })();
 
   function posAt(i) {
     const c = S.cam;
@@ -140,16 +253,26 @@
   }
 
   function draw() {
+    drawBar();
+    view();
+    if (!S.sid || !S.info) { $('badge').hidden = true; if (!S.ref) $('time').textContent = '–'; return; }
+    Frames.want(S.frame);
+    badge(S.frame);
+  }
+
+  function view() {
     cx.setTransform(1, 0, 0, 1, 0, 0);
     cx.fillStyle = '#0e0e0e';
     cx.fillRect(0, 0, cv.width, cv.height);
-    drawBar();
-    if (!S.sid || !S.info) { $('badge').hidden = true; if (!S.ref) $('time').textContent = '–'; return; }
-    const i = S.frame, im = Frames.at(i) || (S.playing ? Frames.any() : null) || Frames.any(), b = box(), d = window.devicePixelRatio || 1;
-    Frames.want(i);
+    if (!S.sid || !S.info) return;
+    const i = S.frame, b = box(), d = window.devicePixelRatio || 1;
+    const wide = b.k * (b.framed ? S.info.width * S.info.par * S.fit * Math.abs(S.geo.scaleX[i]) / 100 : b.w);
+    Detail.want(i, wide);
+    const im = Detail.at(i) || Frames.at(i) || Frames.any();
     if (im) {
       cx.save();
       cx.beginPath(); cx.rect(b.x, b.y, b.w * b.k, b.h * b.k); cx.clip();
+      cx.imageSmoothingEnabled = !(im.width === S.info.width && wide > im.width * 4);
       if (b.framed) {
         cx.fillStyle = '#000'; cx.fillRect(b.x, b.y, b.w * b.k, b.h * b.k);
         const m = S.view === 'sequence' ? base(i) : motion(i);
@@ -159,14 +282,14 @@
       } else cx.drawImage(im, b.x, b.y, b.w * b.k, b.h * b.k);
       cx.restore();
     }
-    if (!b.framed) overlay(b, i, d, im === Frames.at(i));
+    if (!b.framed) overlay(b, i, d, !!im && (im === Detail.at(i) || im === Frames.at(i)));
     else if (S.view === 'sequence') attach.draw(b, i, d);
     if (S.drag && S.drag.box) {
       const q = S.drag;
       cx.strokeStyle = '#fff'; cx.lineWidth = d; cx.setLineDash([4 * d, 3 * d]);
-      cx.strokeRect(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0); cx.setLineDash([]);
+      const p = View.outside(b, q.from), e = View.outside(b, q.to);
+      cx.strokeRect(p[0], p[1], e[0] - p[0], e[1] - p[1]); cx.setLineDash([]);
     }
-    badge(i);
   }
 
   function overlay(b, i, d, exact) {
@@ -298,6 +421,7 @@
     if (run) { $('fill').style.width = (job.progress * 100).toFixed(1) + '%'; $('stageText').textContent = job.stage; }
     else if (loading) { $('fill').style.width = (loading.stage === 'decoding' ? loading.ready / loading.frames * 60 : 80) + '%'; $('stageText').textContent = loading.stage === 'decoding' ? 'Reading the clip' : 'Preparing the analysis'; }
     cacheSize();
+    Zoom.show();
     draw();
   }
 
@@ -350,7 +474,7 @@
     Engine.cancel(5000);
     await drop();
     if (tk !== S.loadToken) return;
-    S.ref = r.ref; S.geo = r.geo; S.fit = 1;
+    S.ref = r.ref; S.geo = r.geo; S.fit = 1; Zoom.reset([r.ref.seqId, r.ref.nodeId].join());
     loading(r.ref.name); $('clip').textContent = r.ref.name;
     try {
       const nest = r.ref.nest, own = nest ? await Nests.file(r.ref) : null;
@@ -421,7 +545,7 @@
   async function drop() {
     const sid = S.sid;
     Object.assign(S, { ref: null, geo: null, sid: null, info: null, st: null, cam: null, pending: null, applied: null, sig: null, view: 'source', rest: null, busy: false, next: false });
-    Frames.clear();
+    Frames.clear(); Detail.clear();
     attach.reset();
     notice('');
     ui();
@@ -500,30 +624,31 @@
   }
 
   function toMedia(e) {
-    const d = window.devicePixelRatio || 1, r = cv.getBoundingClientRect(), X = (e.clientX - r.left) * d, Y = (e.clientY - r.top) * d, b = box();
-    let u = (X - b.x) / b.k, v = (Y - b.y) / b.k;
-    if (u < 0 || v < 0 || u > b.w || v > b.h) return { X, Y, out: true };
+    const b = box(), at = View.inside(b, View.pointer(e, cv)), [u, v] = at;
+    if (u < 0 || v < 0 || u > b.w || v > b.h) return { at, out: true };
     if (b.framed) {
       const m = motion(S.frame), a = u - m.px, c = v - m.py, co = Math.cos(-m.r), si = Math.sin(-m.r);
-      return { X, Y, x: ((a * co - c * si) / m.sx + m.ax) / m.mw, y: ((a * si + c * co) / m.sy + m.ay) / m.mh };
+      return { at, x: ((a * co - c * si) / m.sx + m.ax) / m.mw, y: ((a * si + c * co) / m.sy + m.ay) / m.mh };
     }
-    return { X, Y, x: u / b.w, y: v / b.h };
+    return { at, x: u / b.w, y: v / b.h };
   }
 
   cv.addEventListener('mousedown', e => {
+    if (Hand.take(e)) return;
     if (!S.sid || S.busy || S.next || e.button) return;
     if (S.st.job && S.st.job.state === 'running') return;
     if (attach.on) { attach.down(e); return; }
     play(false);
     const p = toMedia(e);
     if (p.out) return;
-    S.drag = { a: p, x0: p.X, y0: p.Y, x1: p.X, y1: p.Y, box: false };
+    Zoom.halt();
+    S.drag = { a: p, from: p.at, to: p.at, box: false };
   });
   window.addEventListener('mousemove', e => {
     if (!S.drag) return;
     const p = toMedia(e);
-    S.drag.x1 = p.X; S.drag.y1 = p.Y; if (!p.out) S.drag.b = p;
-    if (Math.hypot(p.X - S.drag.x0, p.Y - S.drag.y0) > 8 * (window.devicePixelRatio || 1)) S.drag.box = true;
+    S.drag.to = p.at; if (!p.out) S.drag.b = p;
+    if (Math.hypot(p.at[0] - S.drag.from[0], p.at[1] - S.drag.from[1]) * box().k > 8 * (window.devicePixelRatio || 1)) S.drag.box = true;
     draw();
   });
   window.addEventListener('mouseup', async () => {
@@ -702,7 +827,7 @@
     if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || (e.target.tagName === 'INPUT' && (e.target.type === 'number' || e.target.type === 'text'))) return;
     if (e.target.tagName === 'INPUT' && e.key.startsWith('Arrow')) return;
     const k = e.key;
-    if (k === ' ') { e.preventDefault(); play(!S.playing); }
+    if (k === ' ') { e.preventDefault(); Hand.key(true); }
     else if (k === 'ArrowLeft' || k === 'ArrowRight') { play(false); go(S.frame + (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 5 : 1)); }
     else if (k === '[') jump(-1);
     else if (k === ']') jump(1);
@@ -754,8 +879,9 @@
     timer = setTimeout(poll, 650);
   }
 
-  Engine.onexit = () => { if (S.sid) { S.loadToken++; S.sid = null; Frames.clear(); ui(); broken(Engine.problem('TRACKER_IPC_DISCONNECTED', 'The tracking engine stopped.')); } };
+  Engine.onexit = () => { if (S.sid) { S.loadToken++; S.sid = null; Frames.clear(); Detail.clear(); ui(); broken(Engine.problem('TRACKER_IPC_DISCONNECTED', 'The tracking engine stopped.')); } };
   new ResizeObserver(layout).observe($('stage'));
+  window.addEventListener('resize', layout);
 
   function cacheBytes() {
     let n = 0;
@@ -789,7 +915,7 @@
   const attach = Attach.mount({ fresh, S, cv, cx, prefs, TPS, base, box, ring, draw, ui, go, play, notice, fail, act, read, save, store: () => save(prefsFile, prefs) });
   emptyCache();
   layout(); ui();
-  window.__hc = { attach, Nests, Active, S, load, apply, revert, go, play, prefs };
+  window.__hc = { Zoom, Detail, box, view, attach, Nests, Active, S, load, apply, revert, go, play, prefs };
   function begin() {
     if (begin.on || begin.busy) return;
     if (!Active.on()) { message('Click here to start.'); clearTimeout(begin.t); begin.t = setTimeout(begin, 400); return; }

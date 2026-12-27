@@ -42,7 +42,7 @@ jobs:
       - name: Launcher core
         run: cd packages/launcher/core; go vet .; if ($LASTEXITCODE) { exit 1 }; go test -count=1 .
       - name: Texts and fonts of the Tracker
-        run: bash tools/sync.sh; node --test packages/tracker/tests/attach.test.js packages/tracker/tests/captions.test.js
+        run: bash tools/sync.sh; node --test packages/tracker/tests/attach.test.js packages/tracker/tests/captions.test.js packages/tracker/tests/view.test.js
       - name: Build the windows
         run: |
           foreach ($p in 'quick-search/windows', 'downloader/windows', 'launcher/windows', 'shared/windows/tests') {

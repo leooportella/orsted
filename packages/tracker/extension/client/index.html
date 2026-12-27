@@ -17,6 +17,11 @@
 <header>
   <span id="clip" class="clip">Select a clip in the timeline</span>
   <button id="reload" class="icon" title="Reload the selected clip" aria-label="Reload the selected clip"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3"/></svg></button>
+  <div class="seg" id="zoom" role="group" aria-label="Preview zoom">
+    <button id="zoomValue" title="Preview zoom. Scroll over the preview to zoom, hold Space or the middle button and drag to move. Double-click here to fit" aria-haspopup="menu" aria-expanded="false" disabled>100%</button>
+    <button id="zoomFit" title="Show the whole frame" disabled>Fit</button>
+  </div>
+  <div id="zoomMenu" role="menu" aria-label="Preview zoom" hidden></div>
   <div class="seg" id="view" role="group" aria-label="Preview">
     <button data-v="source" class="on">Original</button>
     <button data-v="framed">Framed</button>
@@ -116,6 +121,7 @@
 <script src="fonts.js"></script>
 <script src="graphic.js"></script>
 <script src="captions.js"></script>
+<script src="view.js"></script>
 <script src="attach.js"></script>
 <script src="app.js"></script>
 </body>

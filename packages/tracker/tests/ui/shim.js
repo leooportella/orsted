@@ -7,15 +7,15 @@ window.require = n => ({
 window.Platform = { win: false };
 window.Log = { run: 't', open() {}, write() {}, detail() {}, media: () => ({}) };
 window.CSInterface = class { registerKeyEventsInterest() {} };
-const Q = new URLSearchParams(location.search), TPS = 254016000000, tb = TPS / 60, N = +Q.get('n') || 128;
+const Q = new URLSearchParams(location.search), TPS = 254016000000, tb = TPS / 60, N = +Q.get('n') || 128, SW = +Q.get('w') || 1920, SH = +Q.get('h') || 1080;
 window.Engine = {
   home: '/h', onexit: null, limits: { frame: 90 }, start: async () => {}, stop() {}, cancel() {}, open: b => Engine.call('open', b), problem: (id, m) => Object.assign(new Error(m), { id }),
   call: async (n, b) => { const r = await fetch(`http://127.0.0.1:${Q.get('port')}/${n}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Token': 't' }, body: JSON.stringify(b || {}) }); const j = await r.json(); if (!r.ok) { const e = new Error(j.error); e.code = r.status; throw e; } return j; },
   frameURL: (s, i) => `http://127.0.0.1:${Q.get('port')}/frame?sid=${s}&i=${i}&k=t`,
 };
 const sim = window.sim = { cti: 0, scale: i => 100 + 100 * Math.min(1, i / 20), pos: { varying: false, keys: [], value: [.5, .5] }, sig: 'a', sel: true };
-const ref = { project: 'p', seqId: 's', seqName: 'Seq', nodeId: 'n', name: 'tracking.mp4', path: Q.get('path'), start: 0, end: N * tb, inPoint: 0, tb, frames: N, seqW: 1920, seqH: 1080, interpFps: 60, cti: 0 };
-const geo = () => { const a = [...Array(N).keys()], s = a.map(sim.scale); return { seqW: 1920, seqH: 1080, scaleX: s, scaleY: s, rotation: a.map(() => 0), anchor: a.map(() => [.5, .5]), position: a.map(() => sim.pos.varying ? [sim.pos.keys[0][1], sim.pos.keys[0][2]] : sim.pos.value), current: JSON.parse(JSON.stringify(sim.pos)) }; };
+const ref = { project: 'p', seqId: 's', seqName: 'Seq', nodeId: 'n', name: 'tracking.mp4', path: Q.get('path'), start: 0, end: N * tb, inPoint: 0, tb, frames: N, seqW: SW, seqH: SH, interpFps: 60, cti: 0 };
+const geo = () => { const a = [...Array(N).keys()], s = a.map(sim.scale); return { seqW: SW, seqH: SH, scaleX: s, scaleY: s, rotation: a.map(() => 0), anchor: a.map(() => [.5, .5]), position: a.map(() => sim.pos.varying ? [sim.pos.keys[0][1], sim.pos.keys[0][2]] : sim.pos.value), current: JSON.parse(JSON.stringify(sim.pos)) }; };
 const at = t => { const k = sim.pos.keys; let j = k.findIndex(q => q[0] >= t); if (j <= 0) j = j < 0 ? k.length - 1 : 0; if (k[j][0] === t || j === 0) return [k[j][1], k[j][2]]; const p = k[j - 1], q = k[j], u = Math.min(1, (t - p[0]) / (q[0] - p[0])); return [p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u]; };
 const caps = window.caps = [[10, 40, 'ONE'], [40, 75, 'TWO WORDS'], [75, 110, 'THREE']].map(([a, b, text], k) => ({ nodeId: 'c' + k, name: text, track: 1, start: a * tb, end: b * tb, inPoint: 1000 * tb, text, position: { varying: false, value: [.5, .5] }, scale: { varying: false, value: 100 }, picked: false }));
 const val = (st, t) => { if (!st.varying) return st.value; const k = st.keys; let j = k.findIndex(q => q[0] >= t); if (j <= 0) return k[j < 0 ? k.length - 1 : 0][1]; const u = (t - k[j - 1][0]) / (k[j][0] - k[j - 1][0]), a = [].concat(k[j - 1][1]), b = [].concat(k[j][1]), r = a.map((v, i) => v + (b[i] - v) * u); return r.length > 1 ? r : r[0]; };

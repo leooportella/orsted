@@ -24,6 +24,7 @@ TOKEN = os.environ.get("HC_TOKEN", "")
 IDLE_UNLOAD = 600
 MAX_FRAMES = 3600
 PREVIEW_W = 1280
+FULL_KEPT = 8
 
 WEIGHTS = {
     "sam2.1_hiera_small.pt": "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt",
@@ -155,6 +156,8 @@ class Session:
         self.saved = None
         self.distance = None
         self.timing = {}
+        self.wanted = None
+        self.reading = threading.Lock()
         self.pw = min(PREVIEW_W, self.info["width"])
         self.ph = int(round(self.pw * self.info["height"] / (self.info["width"] * self.info["par"]) / 2)) * 2
         self.restore()
@@ -205,6 +208,21 @@ class Session:
             note("decode.failed", sid=self.id, id=id, kind=e.__class__.__name__, text=e)
             self.state = {"stage": "error", "error": str(e), "id": id}
 
+    def full(self, i):
+        from . import media
+
+        self.wanted = i
+        p = self.dir / f"{i}.full.jpg"
+        with self.reading:
+            if not p.exists():
+                for _, f in media.iterate(self.path, [self.clip.times[i]], lambda: self.wanted != i or self.stop.is_set()):
+                    tmp = self.dir / f"{i}.full.tmp"
+                    media.write_jpeg(media.small_rgb(f, f.width, f.height), tmp, 95, 0)
+                    os.replace(tmp, p)
+                for old in sorted(self.dir.glob("*.full.jpg"), key=lambda q: q.stat().st_mtime)[:-FULL_KEPT]:
+                    old.unlink()
+            return p.read_bytes()
+
     def _outlines(self, tk):
         old = self.saved
         for m in old["marks"] if old else []:
@@ -233,6 +251,8 @@ class Session:
             self.job["cancel"].set()
             self.job["thread"].join(20)
         self.thread.join(20)
+        with self.reading:
+            pass
         self.clip.seg_feats.clear()
         self.clip.seg_rgb.clear()
         shutil.rmtree(self.dir, ignore_errors=True)
@@ -707,6 +727,13 @@ class Handler(BaseHTTPRequestHandler):
             i = int(q.get("i", 0))
             if not s or not 0 <= i < s.clip.n:
                 return self._send(404, b"{}")
+            if q.get("full"):
+                try:
+                    return self._send(200, s.full(i), "image/jpeg")
+                except Exception as e:
+                    if e.__class__.__name__ != "Cancelled":
+                        note("full.failed", sid=s.id, frame=i, kind=e.__class__.__name__)
+                    return self._send(404, b"{}")
             t0 = time.time()
             while not s.ready[i] and s.state["stage"] == "decoding" and time.time() - t0 < 20:
                 time.sleep(0.01)

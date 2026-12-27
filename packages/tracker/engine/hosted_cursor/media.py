@@ -91,8 +91,8 @@ def small_rgb(frame, w, h):
     return frame.to_ndarray(format="rgb24", width=w, height=h, interpolation="AREA", src_colorspace=space)
 
 
-def write_jpeg(rgb, path, quality=86):
-    Image.fromarray(rgb).save(path, "JPEG", quality=quality)
+def write_jpeg(rgb, path, quality=86, subsampling=-1):
+    Image.fromarray(rgb).save(path, "JPEG", quality=quality, subsampling=subsampling)
 
 
 def crop_square(rgb, x0, y0, size, out=GLOBAL_SIZE):

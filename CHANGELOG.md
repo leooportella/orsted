@@ -4,6 +4,13 @@ Each tool has its own version. Dates and downloads are on the Releases page.
 
 ## 2026-12-27
 
+### Orsted Tracker 1.4.1
+- Added interactive preview zoom and panning, making it easier to accurately select and track small objects.
+- Scroll or pinch over the preview to zoom at the cursor, up to 3200%. Hold Space or the middle mouse button and drag to move. **Fit**, or a double-click on the percentage, shows the whole frame again.
+- While zoomed, the preview shows the original frame with all of its detail. Only the frame where you stop is read.
+- A tap on Space still plays the preview. It now starts when the key is released.
+- The tracking and its keyframes are the same.
+
 ### Orsted Tracker 1.4.0
 - **Nested sequences.** Select a nest and track it like any other clip. Zooms, effects, changed speed, reversed clips, cuts, titles and other nests inside it are read as they appear.
 - Premiere Pro renders the used part of the nest once, to a temporary file, and shows its own progress window with Cancel. The project, the nest and its In and Out marks stay as they were.

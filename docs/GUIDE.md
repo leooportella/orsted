@@ -105,6 +105,17 @@ A clip with changed speed, a reversed clip, or one with an effect that moves or 
 
 Not supported yet: multi-camera clips.
 
+### Zoom in the preview
+
+| Do | To |
+|---|---|
+| Scroll, or pinch on the trackpad | Zoom at the cursor, up to 3200% |
+| Hold **Space** and drag, or drag with the middle mouse button | Move the picture |
+| Click the percentage | Choose a zoom |
+| **Fit**, or double-click the percentage | Show the whole frame |
+
+100% is the whole frame in the panel. The zoom only changes what you see: marks, tracking and keyframes are always in the pixels of the clip. While zoomed, the frame where you stop is read again from the clip with all of its detail. If you were working in the timeline, click the panel once before you use Space.
+
 The panel opens the selected clip when you click the panel. In the background it does nothing. The preview images of a clip are deleted when you open another one or close the panel. **Clear Cache**, at the top, deletes all of them at any time. Your tracks are kept.
 
 ### Captions that follow a player

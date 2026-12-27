@@ -16,6 +16,9 @@ on:
         type: choice
         options: [nothing, windows]
         default: nothing
+      built:
+        description: Only for packages built and tested by build/release-mac.sh, when GitHub has no Mac. The text it prints
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -47,11 +50,16 @@ jobs:
         if: inputs.mode == 'rehearsal'
         run: gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/rehearsal" > /dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/rehearsal -f sha="$GITHUB_SHA" > /dev/null
       - name: The tests of this commit passed
+        env: { BUILT: '${{ inputs.built }}' }
         run: |
           C="$GITHUB_SHA"
           while [ "$(git diff --name-only "$C^" "$C" 2> /dev/null)" = release/release-manifest.json ]; do C="$(git rev-parse "$C^")"; done
           for i in $(seq 1 30); do
             S="$(gh run list -R "$GITHUB_REPOSITORY" --workflow check.yml --commit "$C" -L 1 --json status,conclusion --jq '.[0] | .status + " " + .conclusion')"
+            if [ -n "$BUILT" ]; then
+              N="$(gh run list -R "$GITHUB_REPOSITORY" --workflow check.yml --commit "$C" -L 1 --json databaseId --jq '.[0].databaseId // empty')"
+              [ -z "$N" ] || S="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$N/jobs" --jq '[.jobs[] | select(.name != "macOS" or (.runner_id // 0) != 0)] | if length < 2 or any(.status != "completed") then "waiting" elif all(.conclusion == "success") then "completed success" else "completed failure" end')"
+            fi
             case "$S" in "completed success") exit 0;; completed*) break;; esac
             sleep 15
           done
@@ -62,7 +70,7 @@ jobs:
   ffmpeg:
     name: FFmpeg for the Windows Tracker
     needs: plan
-    if: contains(inputs.products, 'tracker')
+    if: ${{ !inputs.built && contains(inputs.products, 'tracker') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     outputs: { ready: '${{ steps.pyav.outputs.cache-hit }}' }
@@ -86,7 +94,7 @@ jobs:
   pyav:
     name: PyAV for Windows
     needs: ffmpeg
-    if: needs.ffmpeg.outputs.ready != 'true'
+    if: ${{ !inputs.built && needs.ffmpeg.outputs.ready != 'true' }}
     runs-on: windows-latest
     timeout-minutes: 60
     defaults: { run: { shell: pwsh } }
@@ -103,7 +111,7 @@ jobs:
   build:
     name: Packages for macOS and Windows, macOS tests
     needs: [plan, ffmpeg, pyav]
-    if: ${{ !cancelled() && !failure() && needs.plan.result == 'success' }}
+    if: ${{ !cancelled() && !failure() && !inputs.built && needs.plan.result == 'success' }}
     runs-on: macos-26
     timeout-minutes: 150
     permissions: { contents: write }
@@ -195,10 +203,29 @@ jobs:
       - name: Tests of new tools
         run: python3 build/tool_tests.py macos-arm64 "$RUNNER_TEMP/home" $PRODUCTS
 
+  built:
+    name: Packages built on the maintainer's Mac
+    needs: plan
+    if: ${{ inputs.built && inputs.mode != 'rehearsal' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}', BUILT: '${{ inputs.built }}' }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - name: The drafts come from this commit and have exactly these files
+        run: |
+          mkdir -p dist && printf %s "$BUILT" | base64 -d | gunzip > dist/fragment.json
+          python3 build/release.py given dist/fragment.json $PRODUCTS --commit "$GITHUB_SHA"
+          python3 build/release.py verify dist/fragment.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with: { name: fragment, path: dist/fragment.json, retention-days: 30 }
+
   windows:
     name: Windows
-    needs: [plan, build]
-    if: ${{ !cancelled() && !failure() && needs.build.result == 'success' }}
+    needs: [plan, build, built]
+    if: ${{ !cancelled() && !failure() && (needs.build.result == 'success' || needs.built.result == 'success') }}
     permissions: { contents: write }
     uses: ./.github/workflows/windows.yml
     with:
@@ -208,8 +235,8 @@ jobs:
 
   distribution:
     name: Launcher
-    needs: [plan, build]
-    if: ${{ !cancelled() && !failure() && needs.build.result == 'success' && contains(inputs.products, 'launcher') }}
+    needs: [plan, build, built]
+    if: ${{ !cancelled() && !failure() && (needs.build.result == 'success' || needs.built.result == 'success') && contains(inputs.products, 'launcher') }}
     permissions: { contents: write }
     uses: ./.github/workflows/distribution.yml
     with:
@@ -218,8 +245,8 @@ jobs:
 
   publish:
     name: Publication
-    needs: [plan, build, windows, distribution]
-    if: ${{ !cancelled() && !failure() && needs.build.result == 'success' && needs.windows.result == 'success' }}
+    needs: [plan, build, built, windows, distribution]
+    if: ${{ !cancelled() && !failure() && (needs.build.result == 'success' || needs.built.result == 'success') && needs.windows.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     permissions: { contents: write }

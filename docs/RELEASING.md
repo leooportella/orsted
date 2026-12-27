@@ -1,6 +1,6 @@
 # Releasing
 
-Every release goes through the **Release** workflow in GitHub Actions. Nothing is uploaded by hand, and a commit alone never publishes anything.
+Every release goes through the **Release** workflow in GitHub Actions, and a commit alone never publishes anything. When GitHub has no Mac available, the packages are built and tested on the maintainer's Mac instead. See [below](#when-github-has-no-mac).
 
 ## Parts
 
@@ -33,6 +33,16 @@ If anything fails, the catalog stays as it was and nobody is offered the new ver
 6. Run `gh workflow run release.yml -f products="<products>" -f mode=publish`.
 
 `mode=rehearsal` does everything except making releases public, with drafts and a catalog of its own. `mode=prepare` builds and tests the real drafts and stops before publication.
+
+## When GitHub has no Mac
+
+The macOS machines of GitHub are sometimes [not available for hours](https://github.com/orgs/community/discussions/211885). The macOS part can then run on the maintainer's Mac:
+
+1. Push to `main`, and wait until **Shared code** and **Windows** of **Check** passed.
+2. In a new clone of that commit, run `bash build/release-mac.sh <products>`. It runs the same tests and builds as the macOS job, uploads the drafts, and installs from them.
+3. Run the command that it prints. The workflow confirms that the drafts belong to this commit and have exactly those files, tests them on a clean Windows machine, publishes them and signs the catalog.
+
+A macOS test that did start on GitHub and failed still stops the release. The difference is that the macOS packages are not built and tested on a clean machine.
 
 ## Publish a new tool
 

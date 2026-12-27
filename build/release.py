@@ -208,6 +208,21 @@ def upload(fragment, commit):
         print(f"draft: {t}, {len(parts) + 1} files")
 
 
+def given(c, repository, f, names, commit):
+    have = [t["id"] for t in f["tools"]] + (["launcher"] if f["launcher"] else [])
+    if sorted(have) != sorted(set(names)):
+        stop(f"The build has {', '.join(have)}, not {', '.join(names)}")
+    for name in have:
+        r = releases(f, name)
+        if len(r) != 1 or r[0]["version"] != product(c, name)["version"] or set(r[0]["packages"]) != set(LABEL):
+            stop(f"{name}: the build has another version, or not both systems")
+        t = tag(name, r[0]["version"])
+        s = json.loads(gh("release", "view", t, "-R", repository, "--json", "isDraft,targetCommitish").stdout)
+        if s["targetCommitish"] != commit:
+            stop(f"{t} was built from {s['targetCommitish'][:7]}, not from {commit[:7]}")
+    print("built from this commit:", ", ".join(have))
+
+
 def fetch(m, name, version, platform, out, repository):
     r = next(r for r in releases(m, name) if r["version"] == version)
     for k in r["packages"][platform]["components"]:
@@ -264,6 +279,10 @@ def main():
     x = s.add_parser("upload", help="create the drafts")
     x.add_argument("fragment")
     x.add_argument("--commit", required=True)
+    x = s.add_parser("given", help="do these drafts belong to this commit and these products?")
+    x.add_argument("fragment")
+    x.add_argument("products", nargs="+")
+    x.add_argument("--commit", required=True)
     x = s.add_parser("verify", help="compare the drafts with the build")
     x.add_argument("fragment")
     x = s.add_parser("collect", help="put every tool for one system in a folder, as the Launcher needs them")
@@ -310,6 +329,9 @@ def main():
     f = json.loads(Path(a.fragment).read_text())
     if a.do == "upload":
         upload(f, a.commit)
+        return
+    if a.do == "given":
+        given(c, repository, f, a.products, a.commit)
         return
     if a.do == "collect":
         m, _ = place.read()

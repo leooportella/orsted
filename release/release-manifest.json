@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "signature": {"key": "release-2026", "value": "LHJRxUkiQZH4+pJUfjL8UOBoLRKRTifDeMUE8xAViByZRDfTRnbIO1ZTtnXrViSoz1kcOc/w5CfACdvIe2kQAA=="},
- "serial": 29973273,
+ "signature": {"key": "release-2026", "value": "7pg9qpbavv0PvFFrXZoi4gr5Kgnd1rlQ69OUN9Buek2mVSeELKQiUkVhHGQcav2CWA5wL7Tov5LCJ7iKlL/WBg=="},
+ "serial": 29973274,
  "launcher": [
   {
    "version": "0.5.1",
@@ -534,7 +534,8 @@
        ],
        "required": []
       }
-     }
+     },
+     "withdrawn": "It was replaced by 0.4.1."
     }
    ]
   },

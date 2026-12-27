@@ -43,13 +43,13 @@ python3 build/release.py verify dist/fragment.json
 
 say "Install, update and go back, with the files of the drafts"
 python3 build/release.py collect dist/fragment.json macos-arm64 --out "$W/new" --earlier "$W/old"
-for D in old new; do (cd packages/launcher/core && ORSTED_REAL_PACKAGES="$W/$D" ORSTED_REAL_HOME="$W/home" go test -count=1 -v -timeout 40m -run TestRealPackages .); done
+for D in old new; do (cd packages/launcher/core && ORSTED_REAL_PACKAGES="$W/$D" ORSTED_REAL_HOME="$W/data" go test -count=1 -v -timeout 40m -run TestRealPackages .); done
 case " $PRODUCTS " in *" tracker "*)
   say "Clips open in the Tracker"
-  "$W/home/Hosted Cursor/venv/bin/python" packages/tracker/tests/clips.py "$W/My clips é"
-  node packages/tracker/tests/panel.mjs "$W/home/Adobe/CEP/extensions/com.hostedcursor/client" "$W/home/Hosted Cursor" "$W/My clips é";;
+  "$W/data/Hosted Cursor/venv/bin/python" packages/tracker/tests/clips.py "$W/My clips é"
+  node packages/tracker/tests/panel.mjs "$W/data/Adobe/CEP/extensions/com.hostedcursor/client" "$W/data/Hosted Cursor" "$W/My clips é";;
 esac
-python3 build/tool_tests.py macos-arm64 "$W/home" $PRODUCTS
+python3 build/tool_tests.py macos-arm64 "$W/data" $PRODUCTS
 
 gzip -9nc dist/fragment.json | base64 | tr -d '\n' > dist/built.txt
 say "Everything passed. To test on Windows and publish:"

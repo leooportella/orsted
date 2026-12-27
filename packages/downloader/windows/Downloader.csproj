@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\shared\windows\Orsted.props" />
+  <PropertyGroup>
+    <AssemblyName>Orsted Downloader</AssemblyName>
+    <AssemblyTitle>Orsted Downloader</AssemblyTitle>
+    <Product>Orsted Downloader</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+</Project>

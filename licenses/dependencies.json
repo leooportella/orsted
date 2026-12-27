@@ -1,0 +1,917 @@
+{
+ "schema": 1,
+ "project": "Apache-2.0",
+ "components": [
+  {
+   "name": "SAM 2.1 code",
+   "version": "vendored",
+   "license": "Apache-2.0",
+   "copyright": "Meta Platforms, Inc. and affiliates",
+   "source": "https://github.com/facebookresearch/sam2",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "path": "packages/tracker/engine/third_party/sam2",
+   "modified": true,
+   "use": "Python source, imported",
+   "text": "packages/tracker/engine/third_party/sam2/LICENSE",
+   "change": "utils/transforms.py runs without TorchScript. The file says so."
+  },
+  {
+   "name": "SAM 2.1 Hiera Small model",
+   "version": "092824",
+   "license": "Apache-2.0",
+   "copyright": "Meta Platforms, Inc. and affiliates",
+   "source": "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "model weights, separate file",
+   "text": "packages/tracker/engine/third_party/sam2/LICENSE"
+  },
+  {
+   "name": "TAPIR and BootsTAPIR code",
+   "version": "adapted",
+   "license": "Apache-2.0",
+   "copyright": "Google LLC",
+   "source": "https://github.com/google-deepmind/tapnet",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "path": "packages/tracker/engine/hosted_cursor/tapir",
+   "modified": true,
+   "use": "Python source, imported",
+   "text": "packages/tracker/engine/hosted_cursor/tapir/LICENSE",
+   "change": "einops replaces einshape, imports are relative. Each file says so."
+  },
+  {
+   "name": "BootsTAPIR model",
+   "version": "bootstapir_checkpoint_v2",
+   "license": "Apache-2.0",
+   "copyright": "Google LLC",
+   "source": "https://storage.googleapis.com/dm-tapnet/bootstap/bootstapir_checkpoint_v2.pt",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "model weights, separate file",
+   "text": "packages/tracker/engine/hosted_cursor/tapir/LICENSE"
+  },
+  {
+   "name": "FFmpeg libraries",
+   "version": "9.1",
+   "license": "LGPL-2.1-or-later",
+   "copyright": "the FFmpeg developers",
+   "source": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "shared libraries loaded by PyAV, replaceable",
+   "text": "licenses/lgpl-2.1-ffmpeg.txt",
+   "build": "build/tracker-ffmpeg.sh"
+  },
+  {
+   "name": "FFmpeg programs",
+   "version": "9.0.3",
+   "license": "LGPL-2.1-or-later",
+   "copyright": "the FFmpeg developers",
+   "source": "https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz",
+   "tools": [
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "separate programs, ffmpeg and ffprobe",
+   "text": "licenses/lgpl-2.1-ffmpeg.txt",
+   "build": "build/ffmpeg.sh, build/ffmpeg-windows.sh"
+  },
+  {
+   "name": "LAME",
+   "version": "3.100",
+   "license": "LGPL-2.0-or-later",
+   "copyright": "The LAME Project",
+   "source": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz",
+   "tools": [
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": true,
+   "change": "One unused symbol is removed from the export list so that it builds with current tools. The build scripts make the change.",
+   "use": "inside the ffmpeg program",
+   "text": "licenses/lgpl-2.0-lame.txt",
+   "build": "build/ffmpeg.sh, build/ffmpeg-windows.sh"
+  },
+  {
+   "name": "dav1d",
+   "version": "1.5.3",
+   "license": "BSD-2-Clause",
+   "copyright": "VideoLAN and dav1d authors",
+   "source": "https://downloads.videolan.org/pub/videolan/dav1d/1.5.3/dav1d-1.5.3.tar.xz",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside FFmpeg",
+   "text": "licenses/dav1d.txt"
+  },
+  {
+   "name": "zlib",
+   "version": "1.3.1",
+   "license": "Zlib",
+   "copyright": "Jean-loup Gailly and Mark Adler",
+   "source": "https://github.com/madler/zlib",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside FFmpeg",
+   "text": "licenses/zlib.txt"
+  },
+  {
+   "name": "CPython",
+   "version": "3.12.16",
+   "license": "PSF-2.0",
+   "copyright": "Python Software Foundation",
+   "source": "https://github.com/astral-sh/python-build-standalone",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "separate program that runs the engines. Unused modules are left out",
+   "text": "licenses/cpython.txt"
+  },
+  {
+   "name": "OpenSSL",
+   "version": "3",
+   "license": "Apache-2.0",
+   "copyright": "The OpenSSL Project Authors",
+   "source": "https://www.openssl.org",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/openssl-3.txt"
+  },
+  {
+   "name": "SQLite",
+   "version": "with CPython",
+   "license": "blessing",
+   "copyright": "public domain",
+   "source": "https://sqlite.org",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/sqlite.txt"
+  },
+  {
+   "name": "libffi",
+   "version": "with CPython",
+   "license": "MIT",
+   "copyright": "Anthony Green, Red Hat, Inc and others",
+   "source": "https://github.com/libffi/libffi",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/libffi.txt"
+  },
+  {
+   "name": "Expat",
+   "version": "with CPython",
+   "license": "MIT",
+   "copyright": "Expat maintainers",
+   "source": "https://libexpat.github.io",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/expat.txt"
+  },
+  {
+   "name": "bzip2",
+   "version": "with CPython",
+   "license": "bzip2-1.0.6",
+   "copyright": "Julian Seward",
+   "source": "https://sourceware.org/bzip2/",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/bzip2.txt"
+  },
+  {
+   "name": "XZ Utils (liblzma)",
+   "version": "with CPython",
+   "license": "0BSD",
+   "copyright": "The XZ Utils authors",
+   "source": "https://tukaani.org/xz/",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/liblzma.txt"
+  },
+  {
+   "name": "mpdecimal",
+   "version": "with CPython",
+   "license": "BSD-2-Clause",
+   "copyright": "Stefan Krah",
+   "source": "https://www.bytereef.org/mpdecimal/",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/mpdecimal.txt"
+  },
+  {
+   "name": "libedit",
+   "version": "with CPython",
+   "license": "BSD-3-Clause",
+   "copyright": "The Regents of the University of California",
+   "source": "https://www.thrysoee.dk/editline/",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/libedit.txt"
+  },
+  {
+   "name": "ncurses",
+   "version": "with CPython",
+   "license": "X11-distribute-modifications-variant",
+   "copyright": "Free Software Foundation, Inc. and Thomas E. Dickey",
+   "source": "https://invisible-island.net/ncurses/",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "macos"
+   ],
+   "modified": false,
+   "use": "inside CPython",
+   "text": "licenses/ncurses.txt"
+  },
+  {
+   "name": "QuickJS-ng",
+   "version": "0.19.0",
+   "license": "MIT",
+   "copyright": "Fabrice Bellard, Charlie Gordon and QuickJS-ng contributors",
+   "source": "https://github.com/quickjs-ng/quickjs",
+   "tools": [
+    "downloader"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside the program orsted-solver",
+   "text": "licenses/quickjs-ng.txt",
+   "build": "build/solver-windows.sh"
+  },
+  {
+   "name": "MinGW-w64 runtime",
+   "version": "build toolchain",
+   "license": "ZPL-2.1 AND MIT AND BSD-3-Clause",
+   "copyright": "the MinGW-w64 project",
+   "source": "https://www.mingw-w64.org",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside FFmpeg and orsted-solver",
+   "text": "licenses/mingw-w64-runtime.txt"
+  },
+  {
+   "name": "GCC runtime (libgcc)",
+   "version": "build toolchain",
+   "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+   "copyright": "Free Software Foundation, Inc.",
+   "source": "https://gcc.gnu.org",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside FFmpeg and orsted-solver. The exception allows distribution under any terms",
+   "text": "licenses/gcc-runtime-exception.txt"
+  },
+  {
+   "name": "Intel oneMKL and OpenMP runtime",
+   "version": "as published in PyTorch 2.16.0",
+   "license": "LicenseRef-Intel-Developer-Tools",
+   "copyright": "Intel Corporation",
+   "source": "https://pypi.org/project/torch/2.16.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside PyTorch for Windows (torch_cpu.dll, libiomp5md.dll). Not open source",
+   "text": "licenses/intel-developer-tools.txt"
+  },
+  {
+   "name": "Microsoft Visual C++ runtime",
+   "version": "14",
+   "license": "LicenseRef-Microsoft-Visual-Studio-Redistributable",
+   "copyright": "Microsoft Corporation",
+   "source": "https://learn.microsoft.com/visualstudio/releases/2022/redistribution",
+   "tools": [
+    "tracker",
+    "downloader"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "unmodified redistributable DLLs next to python.exe",
+   "text": null
+  },
+  {
+   "name": "Go standard library",
+   "version": "1.27.5",
+   "license": "BSD-3-Clause",
+   "copyright": "The Go Authors",
+   "source": "https://go.dev",
+   "tools": [
+    "launcher"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside orsted-core",
+   "text": "licenses/go.txt"
+  },
+  {
+   "name": "golang.org/x/sys",
+   "version": "0.51.0",
+   "license": "BSD-3-Clause",
+   "copyright": "The Go Authors",
+   "source": "https://pkg.go.dev/golang.org/x/sys",
+   "tools": [
+    "launcher"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "inside orsted-core",
+   "text": "licenses/go-sys.txt"
+  },
+  {
+   "name": "NSIS installer stub",
+   "version": "3",
+   "license": "Zlib AND bzip2-1.0.6 AND CPL-1.0",
+   "copyright": "NSIS contributors",
+   "source": "https://nsis.sourceforge.io",
+   "tools": [
+    "launcher"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "the Windows installer program. Its LZMA module is under CPL-1.0 with a special exception",
+   "text": "licenses/nsis.txt"
+  }
+ ],
+ "python": [
+  {
+   "name": "antlr4-python3-runtime",
+   "version": "4.9.3",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/antlr4-python3-runtime/4.9.3/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "licenses/antlr4.txt"
+  },
+  {
+   "name": "av",
+   "version": "19.1.0",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/av/19.1.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info",
+   "note": "Built from source against the FFmpeg listed here, without x264 or x265."
+  },
+  {
+   "name": "certifi",
+   "version": "2026.11.20",
+   "license": "MPL-2.0",
+   "source": "https://pypi.org/project/certifi/2026.11.20/",
+   "tools": [
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info",
+   "note": "Distributed as Python source."
+  },
+  {
+   "name": "colorama",
+   "version": "0.4.6",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/colorama/0.4.6/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "einops",
+   "version": "0.8.2",
+   "license": "MIT",
+   "source": "https://pypi.org/project/einops/0.8.2/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "filelock",
+   "version": "4.7.0",
+   "license": "MIT",
+   "source": "https://pypi.org/project/filelock/4.7.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "fsspec",
+   "version": "2026.9.0",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/fsspec/2026.9.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "hydra-core",
+   "version": "1.3.8",
+   "license": "MIT",
+   "source": "https://pypi.org/project/hydra-core/1.3.8/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "iopath",
+   "version": "0.1.10",
+   "license": "MIT",
+   "source": "https://pypi.org/project/iopath/0.1.10/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "jinja2",
+   "version": "3.1.6",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/jinja2/3.1.6/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "markupsafe",
+   "version": "3.0.4",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/markupsafe/3.0.4/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "mpmath",
+   "version": "1.3.0",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/mpmath/1.3.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "networkx",
+   "version": "3.7",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/networkx/3.7/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "numpy",
+   "version": "2.5.5",
+   "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+   "source": "https://pypi.org/project/numpy/2.5.5/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info",
+   "note": "Its Windows package contains OpenBLAS (BSD-3-Clause), with parts of libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1). On macOS it uses the Accelerate framework of the system."
+  },
+  {
+   "name": "omegaconf",
+   "version": "2.3.1",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/omegaconf/2.3.1/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "packaging",
+   "version": "26.4",
+   "license": "Apache-2.0 OR BSD-2-Clause",
+   "source": "https://pypi.org/project/packaging/26.4/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "pillow",
+   "version": "13.0.0",
+   "license": "MIT-CMU",
+   "source": "https://pypi.org/project/pillow/13.0.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "portalocker",
+   "version": "4.5.0",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/portalocker/4.5.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "pyyaml",
+   "version": "6.0.5",
+   "license": "MIT",
+   "source": "https://pypi.org/project/pyyaml/6.0.5/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "scipy",
+   "version": "1.18.1",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/scipy/1.18.1/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": true,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info",
+   "note": "As numpy. Its odr module is removed on macOS, because it was the only one that needed libgfortran and libquadmath."
+  },
+  {
+   "name": "sympy",
+   "version": "1.14.0",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/sympy/1.14.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "torch",
+   "version": "2.16.0",
+   "license": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+   "source": "https://pypi.org/project/torch/2.16.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "torchvision",
+   "version": "0.29.2",
+   "license": "BSD-3-Clause",
+   "source": "https://pypi.org/project/torchvision/0.29.2/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "tqdm",
+   "version": "4.70.2",
+   "license": "MPL-2.0 AND MIT",
+   "source": "https://pypi.org/project/tqdm/4.70.2/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info",
+   "note": "Distributed as Python source."
+  },
+  {
+   "name": "typing-extensions",
+   "version": "4.16.0",
+   "license": "PSF-2.0",
+   "source": "https://pypi.org/project/typing-extensions/4.16.0/",
+   "tools": [
+    "tracker"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "yt-dlp",
+   "version": "2026.12.12",
+   "license": "Unlicense",
+   "source": "https://pypi.org/project/yt-dlp/2026.12.12/",
+   "tools": [
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info"
+  },
+  {
+   "name": "yt-dlp-ejs",
+   "version": "0.9.0",
+   "license": "Unlicense AND ISC AND MIT",
+   "source": "https://pypi.org/project/yt-dlp-ejs/0.9.0/",
+   "tools": [
+    "downloader"
+   ],
+   "platforms": [
+    "macos",
+    "windows"
+   ],
+   "modified": false,
+   "use": "Python package, imported",
+   "text": "in the package: *.dist-info",
+   "note": "Contains meriyah (ISC) and astring (MIT)."
+  }
+ ]
+}

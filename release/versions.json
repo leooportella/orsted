@@ -1,0 +1,134 @@
+{
+  "repository": "leooportella/orsted",
+  "launcher": {
+    "version": "0.5.1",
+    "channel": "stable",
+    "date": "2026-12-27",
+    "notes": [
+      "Works the same as 0.5.0, and replaces it.",
+      "Install, update, repair and remove each Orsted tool on its own.",
+      "Updates show what changed, and are installed only when you ask.",
+      "Go back to an earlier version at any time. Your settings are kept.",
+      "New Orsted tools appear here by themselves."
+    ],
+    "minimumOS": { "macos-arm64": "14.0", "windows-x64": "10.0.17763" }
+  },
+  "tools": [
+    {
+      "id": "tracker",
+      "name": "Orsted Tracker",
+      "summary": "Keeps a character centered while you zoom, and attaches text, images and layers to it.",
+      "icon": "scope",
+      "extension": "tracker",
+      "extensionId": "com.hostedcursor",
+      "support": { "macos": "Hosted Cursor", "windows": "Orsted/Tracker" },
+      "open": { "macos": "open it from Window > Extensions.", "windows": "open it from Window > Extensions." },
+      "disposable": ["support/cache", "support/logs"],
+      "userData": ["support/applied.json", "support/attached.json", "support/prefs.json", "support/tracks"],
+      "version": "1.4.0",
+      "channel": "stable",
+      "settings": 1,
+      "premiere": { "minimum": "23.0", "verified": { "macos-arm64": ["26.0"] } },
+      "date": "2026-12-27",
+      "notes": [
+        "Nested sequences. Select a nest and track it like any other clip.",
+        "What is inside can have zooms, effects, changed speed, reversed clips, several cuts or other nests.",
+        "Captions, texts, images and layers can be attached to a player inside a nest too.",
+        "Premiere Pro renders the part of the nest that you use, once, before it opens. Its window shows the progress."
+      ],
+      "known": {
+        "windows-x64": ["On Windows the analysis runs on the processor, so it takes longer than on a Mac with Apple silicon."]
+      },
+      "packages": {
+        "macos-arm64": {
+          "components": [
+            ["engine", "archive", "support/engine"],
+            ["runtime", "archive", "support/venv"],
+            ["model-sam2", "file", "support/models/sam2.1_hiera_small.pt"],
+            ["model-tapir", "file", "support/models/bootstapir_checkpoint_v2.pt"],
+            ["extension", "archive", "extension"]
+          ],
+          "required": ["support/engine/hosted_cursor/server.py", "support/venv/bin/python"],
+          "obsolete": ["support/python", "support/bin", "support/desinstalar.sh"],
+          "selfTest": { "runtime": "support/venv", "module": "hosted_cursor.selftest", "path": ["support/engine", "support/engine/third_party"], "seconds": 600 }
+        },
+        "windows-x64": {
+          "components": [
+            ["engine", "archive", "support/engine"],
+            ["runtime", "archive", "support/venv"],
+            ["model-sam2", "file", "support/models/sam2.1_hiera_small.pt"],
+            ["model-tapir", "file", "support/models/bootstapir_checkpoint_v2.pt"],
+            ["extension", "archive", "extension"]
+          ],
+          "required": ["support/engine/hosted_cursor/server.py", "support/venv/python.exe"],
+          "selfTest": { "runtime": "support/venv", "module": "hosted_cursor.selftest", "path": ["support/engine", "support/engine/third_party"], "seconds": 1200 }
+        }
+      }
+    },
+    {
+      "id": "quick-search",
+      "name": "Orsted Quick Search",
+      "summary": "Finds and applies effects, presets and transitions from the keyboard.",
+      "icon": "search",
+      "extension": "quick-search",
+      "extensionId": "com.orsted.quicksearch",
+      "support": { "macos": "Orsted/Quick Search", "windows": "Orsted/Quick Search" },
+      "open": { "macos": "select a clip and press ⌥Space.", "windows": "select a clip and press Ctrl+Alt+Space." },
+      "disposable": ["support/cache", "support/logs", "support/index.json", "support/shortcut-status.json", "support/last.json", "support/crash.log"],
+      "userData": ["support/settings.json", "support/usage.json", "support/aliases.json", "support/last-action.json"],
+      "version": "0.4.1",
+      "channel": "stable",
+      "settings": 1,
+      "premiere": { "minimum": "23.0", "verified": { "macos-arm64": ["26.0"] } },
+      "date": "2026-12-27",
+      "notes": [
+        "Works the same as 0.4.0, and replaces it.",
+        "Find effects, presets and transitions by typing, and apply them to the selected clips.",
+        "Favorites, aliases, recent items and Repeat Last.",
+        "A small gear next to the search field opens Settings."
+      ],
+      "window": { "name": "Orsted Quick Search", "macos": "helper.sh" },
+      "known": { "*": ["Presets with text, masks or LUTs are listed but must be applied from the Effects panel."] },
+      "packages": {
+        "macos-arm64": { "components": [["extension", "archive", "extension"]], "required": [] },
+        "windows-x64": { "components": [["extension", "archive", "extension"]], "required": [] }
+      }
+    },
+    {
+      "id": "downloader",
+      "name": "Orsted Downloader",
+      "summary": "Download and import media directly into your editing workflow.",
+      "icon": "download",
+      "extension": "downloader",
+      "extensionId": "com.orsted.downloader",
+      "support": { "macos": "Orsted/Downloader", "windows": "Orsted/Downloader" },
+      "open": { "macos": "copy a link and press ⌥⇧V.", "windows": "copy a link and press Alt+Shift+V." },
+      "disposable": ["support/cache", "support/logs", "support/backend", "support/history.json.lock", "support/history.json.damaged", "support/crash.log"],
+      "userData": ["support/settings.json", "support/history.json"],
+      "version": "0.2.2",
+      "channel": "stable",
+      "settings": 1,
+      "premiere": { "minimum": "23.0", "verified": { "macos-arm64": ["26.0"] } },
+      "date": "2026-12-27",
+      "notes": [
+        "Works the same as 0.2.1, and replaces it.",
+        "Copy a link, press one shortcut, and the video or audio arrives in your project.",
+        "Preview, trim, and choose the format before you download."
+      ],
+      "window": { "name": "Orsted Downloader", "macos": "downloader.sh" },
+      "known": { "*": ["Sites change without notice. If a site stops working, use Settings > Advanced > Update."] },
+      "packages": {
+        "macos-arm64": {
+          "components": [["runtime", "archive", "support/runtime"], ["tools", "archive", "support/tools"], ["engine", "archive", "support/engine"], ["extension", "archive", "extension"]],
+          "required": ["support/runtime/bin/python3.12", "support/tools/ffmpeg", "support/tools/ffprobe", "support/tools/orsted-solver", "support/engine/orsted_downloader/server.py", "support/engine/backend/yt_dlp/version.py"],
+          "selfTest": { "runtime": "support/runtime", "module": "orsted_downloader.selftest", "path": ["support/engine", "support/engine/backend"], "seconds": 180 }
+        },
+        "windows-x64": {
+          "components": [["runtime", "archive", "support/runtime"], ["tools", "archive", "support/tools"], ["engine", "archive", "support/engine"], ["extension", "archive", "extension"]],
+          "required": ["support/runtime/python.exe", "support/tools/ffmpeg.exe", "support/tools/ffprobe.exe", "support/tools/orsted-solver.exe", "support/engine/orsted_downloader/server.py", "support/engine/backend/yt_dlp/version.py"],
+          "selfTest": { "runtime": "support/runtime", "module": "orsted_downloader.selftest", "path": ["support/engine", "support/engine/backend"], "seconds": 300 }
+        }
+      }
+    }
+  ]
+}

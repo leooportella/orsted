@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="11.0" ExtensionBundleId="com.orsted.fixture" ExtensionBundleName="Orsted Fixture" ExtensionBundleVersion="@VERSION@">
+  <ExtensionList><Extension Id="com.orsted.fixture.panel" Version="@VERSION@"/></ExtensionList>
+</ExtensionManifest>

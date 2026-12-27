@@ -1,0 +1,26 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include client footage, project files, private links or credentials.
+  - type: dropdown
+    id: tool
+    attributes: { label: Tool, options: [Orsted Tracker, Orsted Quick Search, Orsted Downloader, Orsted Launcher] }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version of the tool, placeholder: 0.3.1 }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: System and Premiere Pro version, placeholder: Windows 11, Premiere Pro 25.2 }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: What you did, what you expected, and what happened }
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes: { label: Diagnostic report, description: "In Orsted Launcher, choose Settings > Export Diagnostics. Read the file, then drag it here." }

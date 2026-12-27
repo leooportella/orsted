@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.icns binary
+*.ico binary
+*.ps1 text eol=lf
+*.cs text eol=lf
+licenses/*.txt -text linguist-vendored
+packages/tracker/engine/third_party/** linguist-vendored
+packages/tracker/engine/hosted_cursor/tapir/** linguist-vendored

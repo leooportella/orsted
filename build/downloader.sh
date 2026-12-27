@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+VERSION="$1"
+D="$ROOT/packages/downloader"
+Q="$ROOT/packages/quick-search/native/Sources"
+A="$D/extension/bin/Orsted Downloader.app"
+rm -rf "$D/extension/bin"
+mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
+swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macos14 "$ROOT/packages/shared/ui/Orsted.swift" "$Q/Surface.swift" "$Q/Hotkeys.swift" "$D"/native/Sources/*.swift -o "$A/Contents/MacOS/Orsted Downloader"
+sed "s/@SHORT@/${VERSION%%-*}/g; s/@VERSION@/$VERSION/g" "$D/native/Info.plist" > "$A/Contents/Info.plist"
+cp "$ROOT/packages/shared/brand/Orsted.icns" "$ROOT/packages/shared/brand/emblem-small.png" "$A/Contents/Resources/"
+cp "$ROOT/THIRD_PARTY_NOTICES.md" "$A/Contents/Resources/THIRD-PARTY-NOTICES.md"
+cp "$ROOT/packages/shared/brand/logo-on-dark-600.png" "$A/Contents/Resources/logo-on-dark.png"
+codesign --force --sign "${ORSTED_SIGN_IDENTITY:--}" --identifier com.orsted.downloader.window "$A"
+codesign --verify --strict "$A"

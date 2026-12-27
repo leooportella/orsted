@@ -1,0 +1,30 @@
+name: Compatibility report
+description: Tell us how Orsted works in your version of Premiere Pro
+labels: [compatibility]
+body:
+  - type: input
+    id: premiere
+    attributes: { label: Exact Premiere Pro version, description: Help > About Premiere Pro, placeholder: 24.6.1 }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: System, placeholder: Windows 10 22H2, display scale 150% }
+    validations: { required: true }
+  - type: input
+    id: tools
+    attributes: { label: Versions of the Orsted tools }
+    validations: { required: true }
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works
+      description: Use a copy of a project. Leave unchecked what fails or what you did not try.
+      options:
+        - label: The Launcher finds Premiere Pro and installs the tools
+        - label: Quick Search opens with its shortcut and applies an effect
+        - label: Quick Search applies one of my presets
+        - label: The Tracker analyzes a clip and applies the keyframes
+        - label: The Downloader imports a file into the project
+  - type: textarea
+    id: notes
+    attributes: { label: What failed, or what you did not try }

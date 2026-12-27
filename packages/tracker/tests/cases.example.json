@@ -1,0 +1,4 @@
+[
+  {"name": "clip", "path": "/path/to/clip.mp4", "fps": 60, "frames": 128, "frame": 0, "x": 1210, "y": 460},
+  {"name": "clip from 0.5 s", "path": "/path/to/clip.mp4", "srcIn": 0.5, "fps": 60, "frames": 90, "frame": 5, "x": 1210, "y": 460}
+]

@@ -1,0 +1,70 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+jobs:
+  shared:
+    name: Shared code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with: { go-version-file: packages/launcher/core/go.mod, cache-dependency-path: packages/launcher/core/go.sum }
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with: { dotnet-version: 10.0.x }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: 24 }
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: { python-version: '3.13' }
+      - run: bash build/test.sh
+      - name: Panels stay compatible with Chromium 88
+        run: |
+          bash tools/sync.sh
+          for f in $(git ls-files 'packages/*/extension/client/*.js' 'packages/shared/cep/*.js' 'packages/shared/ui/*.js' | grep -v test); do npx --yes esbuild@0.25.12 "$f" --target=chrome88 --log-level=warning > /dev/null; done
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with: { go-version-file: packages/launcher/core/go.mod, cache-dependency-path: packages/launcher/core/go.sum }
+      - name: Launcher core
+        run: cd packages/launcher/core; go vet .; if ($LASTEXITCODE) { exit 1 }; go test -count=1 .
+      - name: Texts and fonts of the Tracker
+        run: bash tools/sync.sh; node --test packages/tracker/tests/attach.test.js packages/tracker/tests/captions.test.js
+      - name: Build the windows
+        run: |
+          foreach ($p in 'quick-search/windows', 'downloader/windows', 'launcher/windows', 'shared/windows/tests') {
+            dotnet build "packages/$p" -c Release -o "out/$($p.Split('/')[0])"
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: Quick Search window, with a program in place of Premiere Pro
+        run: |
+          $p = Start-Process "out\shared\Adobe Premiere Pro.exe" -ArgumentList 'search', 'result', '"out\quick-search\Orsted Quick Search.exe"' -PassThru
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); 'Timed out'; exit 1 }
+          Get-Content result\result.txt -Encoding utf8
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: failure()
+        with: { name: windows-result, path: result, retention-days: 5 }
+  macos:
+    name: macOS
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with: { go-version-file: packages/launcher/core/go.mod, cache-dependency-path: packages/launcher/core/go.sum }
+      - run: bash build/test.sh

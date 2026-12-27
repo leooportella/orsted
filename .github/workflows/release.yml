@@ -1,0 +1,244 @@
+name: Release
+run-name: "${{ inputs.mode }}: ${{ inputs.products }}"
+on:
+  workflow_dispatch:
+    inputs:
+      products:
+        description: What to release, separated by spaces. tracker, quick-search, downloader, launcher or a new tool
+        required: true
+      mode:
+        description: A rehearsal uses drafts and a catalog of its own. Prepare makes and tests the real drafts, and stops there
+        type: choice
+        options: [rehearsal, prepare, publish]
+        default: rehearsal
+      drill:
+        description: Break something on purpose, only in a rehearsal
+        type: choice
+        options: [nothing, windows]
+        default: nothing
+permissions:
+  contents: read
+concurrency:
+  group: release
+  queue: max
+env:
+  ORSTED_TAG_PREFIX: ${{ inputs.mode == 'rehearsal' && 'rehearsal-' || '' }}
+  CATALOG: ${{ inputs.mode == 'rehearsal' && 'rehearsal' || 'main' }}
+  PRODUCTS: ${{ inputs.products }}
+jobs:
+  plan:
+    name: Versions, notes and source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: write, actions: read }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false, fetch-depth: 100 }
+      - name: Who may publish, and from where
+        if: inputs.mode != 'rehearsal'
+        env: { DRILL: '${{ inputs.drill }}', KEY: '${{ secrets.ORSTED_SIGNING_KEY }}', MODE: '${{ inputs.mode }}' }
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "Publish from main"; exit 1; }
+          [ "$DRILL" = nothing ] || { echo "A drill is never published"; exit 1; }
+          [ -n "$KEY" ] || { echo "The secret ORSTED_SIGNING_KEY is missing"; exit 1; }
+          [ "$MODE" = prepare ] || [ "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" = false ] || { echo "The repository is private, so nobody could download the release"; exit 1; }
+      - name: The catalog of rehearsals
+        if: inputs.mode == 'rehearsal'
+        run: gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/rehearsal" > /dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/rehearsal -f sha="$GITHUB_SHA" > /dev/null
+      - name: The tests of this commit passed
+        run: |
+          C="$GITHUB_SHA"
+          while [ "$(git diff --name-only "$C^" "$C" 2> /dev/null)" = release/release-manifest.json ]; do C="$(git rev-parse "$C^")"; done
+          for i in $(seq 1 30); do
+            S="$(gh run list -R "$GITHUB_REPOSITORY" --workflow check.yml --commit "$C" -L 1 --json status,conclusion --jq '.[0] | .status + " " + .conclusion')"
+            case "$S" in "completed success") exit 0;; completed*) break;; esac
+            sleep 15
+          done
+          echo "The Check workflow of $C did not pass: ${S:-it never ran}"; exit 1
+      - name: Versions and release notes
+        run: python3 build/release.py --branch "$CATALOG" check $PRODUCTS | tee -a "$GITHUB_STEP_SUMMARY"
+
+  ffmpeg:
+    name: FFmpeg for the Windows Tracker
+    needs: plan
+    if: contains(inputs.products, 'tracker')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs: { ready: '${{ steps.pyav.outputs.cache-hit }}' }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        id: pyav
+        with: { path: vendor/pyav-windows, key: "pyav-windows-${{ hashFiles('build/tracker-ffmpeg.sh', 'build/pyav-windows.ps1') }}", enableCrossOsArchive: true, lookup-only: true }
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        id: ffmpeg
+        if: steps.pyav.outputs.cache-hit != 'true'
+        with: { path: vendor/ff-windows, key: "ff-windows-${{ hashFiles('build/tracker-ffmpeg.sh') }}", enableCrossOsArchive: true }
+      - if: steps.pyav.outputs.cache-hit != 'true' && steps.ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq mingw-w64 nasm > /dev/null
+          python3 -m pip install -q --break-system-packages uv==0.13.9
+          D="$(bash build/tracker-ffmpeg.sh windows | tail -1)"
+          mkdir -p vendor && mv "$D" vendor/ff-windows
+
+  pyav:
+    name: PyAV for Windows
+    needs: ffmpeg
+    if: needs.ffmpeg.outputs.ready != 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with: { path: vendor/ff-windows, key: "ff-windows-${{ hashFiles('build/tracker-ffmpeg.sh') }}", enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - run: python -m pip install -q uv==0.13.9
+      - run: ./build/pyav-windows.ps1 -FFmpeg vendor/ff-windows -Out vendor/pyav-windows
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with: { path: vendor/pyav-windows, key: "pyav-windows-${{ hashFiles('build/tracker-ffmpeg.sh', 'build/pyav-windows.ps1') }}", enableCrossOsArchive: true }
+
+  build:
+    name: Packages for macOS and Windows, macOS tests
+    needs: [plan, ffmpeg, pyav]
+    if: ${{ !cancelled() && !failure() && needs.plan.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 150
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with: { go-version-file: packages/launcher/core/go.mod, cache-dependency-path: packages/launcher/core/go.sum }
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with: { dotnet-version: 10.0.x }
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: contains(inputs.products, 'tracker')
+        with: { path: vendor/pyav-windows, key: "pyav-windows-${{ hashFiles('build/tracker-ffmpeg.sh', 'build/pyav-windows.ps1') }}", enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        id: vendor
+        if: contains(inputs.products, 'tracker') || contains(inputs.products, 'downloader')
+        with:
+          path: |
+            vendor/src
+            vendor/models
+            vendor/ffmpeg-*
+            vendor/tracker-ffmpeg-*
+            vendor/tracker-runtime-*
+            vendor/pyav-19*
+            vendor/solver-*
+          key: "vendor-${{ contains(inputs.products, 'tracker') }}-${{ contains(inputs.products, 'downloader') }}-${{ hashFiles('build/*.sh', 'build/*.ps1', 'packages/tracker/install/*.lock') }}"
+          restore-keys: "vendor-${{ contains(inputs.products, 'tracker') }}-${{ contains(inputs.products, 'downloader') }}-"
+      - name: Build tools
+        run: |
+          N=""
+          case " $PRODUCTS " in *tracker*) N="$N uv nasm";; esac
+          case " $PRODUCTS " in *downloader*) N="$N uv nasm mingw-w64";; esac
+          case " $PRODUCTS " in *launcher*) N="$N mingw-w64 makensis sevenzip";; esac
+          [ -z "$N" ] || HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install -q $(echo $N | tr ' ' '\n' | sort -u)
+      - name: Packages
+        run: |
+          T=""; for P in $PRODUCTS; do [ "$P" = launcher ] || T="$T --tool $P"; done
+          if [ -n "$T" ]; then for S in macos-arm64 windows-x64; do python3 build/package.py $S $T; done; fi
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: (contains(inputs.products, 'tracker') || contains(inputs.products, 'downloader')) && steps.vendor.outputs.cache-hit != 'true'
+        with:
+          path: |
+            vendor/src
+            vendor/models
+            vendor/ffmpeg-*
+            vendor/tracker-ffmpeg-*
+            vendor/tracker-runtime-*
+            vendor/pyav-19*
+            vendor/solver-*
+          key: "vendor-${{ contains(inputs.products, 'tracker') }}-${{ contains(inputs.products, 'downloader') }}-${{ hashFiles('build/*.sh', 'build/*.ps1', 'packages/tracker/install/*.lock') }}"
+      - name: Launcher
+        if: contains(inputs.products, 'launcher')
+        env: { ORSTED_OFFLINE: '0', GH_TOKEN: '${{ github.token }}' }
+        run: |
+          T=""; for P in $PRODUCTS; do [ "$P" = launcher ] || T="$T $P"; done
+          mkdir -p kept; for S in macos-arm64 windows-x64; do [ ! -f dist/$S/Packages/manifest.json ] || cp dist/$S/Packages/manifest.json kept/$S.json; done
+          if [ -n "$T" ]; then python3 build/release.py fragment $T --out kept/tools.json; python3 build/release.py --branch "$CATALOG" bundled --fragment kept/tools.json; else python3 build/release.py --branch "$CATALOG" bundled; fi
+          bash build/launcher-macos.sh
+          bash build/launcher-windows.sh
+          for S in macos-arm64 windows-x64; do if [ -f kept/$S.json ]; then cp kept/$S.json dist/$S/Packages/manifest.json; else rm dist/$S/Packages/manifest.json; fi; done
+      - name: Licenses, corresponding source and private data
+        run: |
+          python3 build/licenses.py
+          case " $PRODUCTS " in *tracker*|*downloader*) bash build/source.sh;; esac
+          python3 build/audit.py dist
+      - name: Drafts
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python3 build/release.py fragment $PRODUCTS
+          python3 build/release.py upload dist/fragment.json --commit "$GITHUB_SHA"
+          python3 build/release.py verify dist/fragment.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with: { name: fragment, path: dist/fragment.json, retention-days: 30 }
+      - name: Files of the drafts
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python3 build/release.py --branch "$CATALOG" collect dist/fragment.json macos-arm64 --out in/new --earlier in/old
+      - name: Install, update and go back, with the files of the drafts
+        env: { HC_DEVICE: cpu }
+        run: |
+          cd packages/launcher/core
+          for D in old new; do ORSTED_REAL_PACKAGES="$GITHUB_WORKSPACE/in/$D" ORSTED_REAL_HOME="$RUNNER_TEMP/home" go test -count=1 -v -timeout 40m -run TestRealPackages .; done
+      - name: Clips open in the Tracker
+        if: contains(inputs.products, 'tracker')
+        env: { HC_DEVICE: cpu }
+        run: |
+          H="$RUNNER_TEMP/home"; S="$H/Hosted Cursor"
+          "$S/venv/bin/python" packages/tracker/tests/clips.py "$RUNNER_TEMP/My clips é"
+          node packages/tracker/tests/panel.mjs "$H/Adobe/CEP/extensions/com.hostedcursor/client" "$S" "$RUNNER_TEMP/My clips é"
+      - name: Tests of new tools
+        run: python3 build/tool_tests.py macos-arm64 "$RUNNER_TEMP/home" $PRODUCTS
+
+  windows:
+    name: Windows
+    needs: [plan, build]
+    if: ${{ !cancelled() && !failure() && needs.build.result == 'success' }}
+    permissions: { contents: write }
+    uses: ./.github/workflows/windows.yml
+    with:
+      products: ${{ inputs.products }}
+      catalog: ${{ inputs.mode == 'rehearsal' && 'rehearsal' || 'main' }}
+      drill: ${{ inputs.drill }}
+
+  distribution:
+    name: Launcher
+    needs: [plan, build]
+    if: ${{ !cancelled() && !failure() && needs.build.result == 'success' && contains(inputs.products, 'launcher') }}
+    permissions: { contents: write }
+    uses: ./.github/workflows/distribution.yml
+    with:
+      catalog: ${{ inputs.mode == 'rehearsal' && 'rehearsal' || 'main' }}
+      fragment: true
+
+  publish:
+    name: Publication
+    needs: [plan, build, windows, distribution]
+    if: ${{ !cancelled() && !failure() && needs.build.result == 'success' && needs.windows.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with: { go-version-file: packages/launcher/core/go.mod, cache-dependency-path: packages/launcher/core/go.sum }
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with: { name: fragment, path: dist }
+      - name: The files on GitHub are the ones that were tested
+        run: python3 build/release.py verify dist/fragment.json
+      - name: Make the releases public
+        if: inputs.mode == 'publish'
+        run: python3 build/release.py publish dist/fragment.json
+      - name: Offer them in the catalog
+        if: inputs.mode != 'prepare'
+        env: { ORSTED_SIGNING_KEY: '${{ secrets.ORSTED_SIGNING_KEY }}' }
+        run: |
+          python3 build/catalog.py --branch "$CATALOG" add dist/fragment.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 build/catalog.py --branch "$CATALOG" show

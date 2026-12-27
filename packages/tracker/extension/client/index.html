@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orsted Tracker</title>
+<link rel="stylesheet" href="shared/orsted.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="o-head">
+  <img src="shared/emblem-small.png" alt="">
+  <h1>Orsted Tracker</h1>
+  <span class="o-space"></span>
+  <button id="cacheClear" class="text" title="Delete all the preview images that Orsted Tracker keeps on disk. Your tracks are kept" disabled>Clear Cache<span id="cacheSize"></span></button>
+  <button id="about" class="o-icon"></button>
+</div>
+<header>
+  <span id="clip" class="clip">Select a clip in the timeline</span>
+  <button id="reload" class="icon" title="Reload the selected clip" aria-label="Reload the selected clip"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3"/></svg></button>
+  <div class="seg" id="view" role="group" aria-label="Preview">
+    <button data-v="source" class="on">Original</button>
+    <button data-v="framed">Framed</button>
+  </div>
+</header>
+<main id="stage">
+  <canvas id="canvas" role="img" aria-label="Clip preview. Click the target to mark it, or drag a box around it"></canvas>
+  <div id="empty"><p id="emptyText">Select a video clip in the timeline.</p><p id="emptyNote" hidden></p><button id="emptyAction" class="text" hidden></button></div>
+  <div id="badge" hidden></div>
+</main>
+<section id="transport">
+  <canvas id="bar" height="30" role="img" aria-label="Clip timeline with alerts"></canvas>
+  <div class="row">
+    <button id="play" class="icon" title="Play (space)" aria-label="Play"><svg viewBox="0 0 16 16"><path class="fill" id="playIcon" d="M5 3l8 5-8 5z"/></svg></button>
+    <button id="prevAlert" class="icon" title="Previous alert ( [ )" aria-label="Previous alert"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+    <button id="nextAlert" class="icon" title="Next alert ( ] )" aria-label="Next alert"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+    <span id="time">–</span>
+    <span class="grow"></span>
+    <button id="setIn" class="text" title="Start the range at this frame (I)">Start</button>
+    <button id="setOut" class="text" title="End the range at this frame (O)">End</button>
+    <button id="seqRange" class="text" title="Use the sequence In/Out">In/Out</button>
+    <button id="fullRange" class="text" title="Use the whole clip">Full clip</button>
+  </div>
+</section>
+<section id="notice" hidden><span id="noticeText"></span><button id="noticeAction" class="text" hidden></button></section>
+<section id="progress" hidden><div class="track"><i id="fill"></i></div><span id="stageText"></span></section>
+<section id="use" hidden>
+  <span>Use this track to</span>
+  <div class="seg"><button data-v="frame" class="on" title="Move the clip to keep the target framed">Frame the Target</button><button data-v="attach" title="Make a text, an image or a layer follow the target">Attach to Track</button></div>
+</section>
+<section id="attach" hidden>
+  <div id="kinds" role="group" aria-label="What to attach"><button data-v="captions" title="Texts that are already in the timeline, with your own style"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.5 10.5h4M10.5 10.5h1M4.5 8h2M8.5 8h3"/></svg><span>Selected Texts</span></button><button data-v="text"><svg viewBox="0 0 16 16"><path d="M3 4V3h10v1M8 3v10M6 13h4"/></svg><span>New Text</span></button><button data-v="image"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="5.5" cy="6.5" r="1"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2.5-3 2.5 3"/></svg><span>Image</span></button><button data-v="layer"><svg viewBox="0 0 16 16"><path d="M8 2l6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3"/></svg><span>Existing Layer</span></button></div>
+  <p id="attachHint"></p>
+  <div id="captionsPanel" hidden>
+    <div class="line"><span id="capCount"></span><button id="capAll" class="text fill" hidden></button></div>
+    <div class="line" id="capFields"><label>Size <input id="capSize" type="number" min="10" max="500"> %</label><label id="capDistanceLabel"><input id="capDistance" type="checkbox"> Size follows distance</label><label class="slide" title="How much the size changes with the distance">Amount <input id="capStrength" type="range" min="0" max="100"><output id="capStrengthOut"></output></label></div>
+    <div class="line" id="capMore"><label><input id="capInside" type="checkbox"> Keep inside the frame</label><label id="capOwnLabel" title="The movement that these texts had before is added to the track" hidden><input id="capOwn" type="checkbox"> Keep their own movement</label><button id="capMeasure" class="text fill" title="This path was saved without the distance. The same target is analyzed again." hidden>Measure Distance</button></div>
+    <p id="capNote" hidden></p>
+  </div>
+  <div id="textPanel" hidden>
+    <textarea id="attachText" rows="2" spellcheck="false" aria-label="Text"></textarea>
+    <p id="textNote" hidden>To change the words or the style, edit the text in Premiere Pro.</p>
+    <div id="textStyle">
+      <div class="line"><select id="fontFamily" aria-label="Font" title="Font"></select><select id="fontStyle" aria-label="Font style" title="Font style"></select><input id="fontSize" type="number" min="8" max="600" aria-label="Font size" title="Font size"></div>
+      <div class="line"><label>Color <input id="textColor" type="color"></label><label>Outline <input id="strokeColor" type="color"></label><input id="strokeWidth" type="number" min="0" max="100" aria-label="Outline width" title="Outline width"><span class="grow"></span>
+        <div class="seg icons" id="textAlign" role="group" aria-label="Alignment"><button data-v="left" title="Align left" aria-label="Align left"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h7M2 12h10"/></svg></button><button data-v="center" title="Align center" aria-label="Align center"><svg viewBox="0 0 16 16"><path d="M2 4h12M4.5 8h7M3 12h10"/></svg></button><button data-v="right" title="Align right" aria-label="Align right"><svg viewBox="0 0 16 16"><path d="M2 4h12M7 8h7M4 12h10"/></svg></button></div></div>
+    </div>
+  </div>
+  <div id="imagePanel" hidden>
+    <div class="line"><button id="imagePick" class="text fill"></button><span id="imageName"></span></div>
+    <div class="line" id="imageFields"><label>Size <input id="imageScale" type="number" min="1" max="2000"> %</label><label>Rotation <input id="imageAngle" type="number" min="-360" max="360"> °</label><label class="slide">Opacity <input id="imageOpacity" type="range" min="0" max="100"><output id="imageOpacityOut">100%</output></label></div>
+  </div>
+  <div id="layerPanel" hidden>
+    <div class="line"><select id="layerList" aria-label="Layer" title="Select the layer in the timeline or choose it here"></select></div>
+    <p id="layerNote"></p>
+    <div class="line" id="composeRow" hidden><span>Its own movement</span><div class="seg small" id="compose"><button data-v="add">Keep and add</button><button data-v="replace">Replace</button></div></div>
+  </div>
+  <div class="line" id="smoothRow" hidden><label class="slide">Smoothing <input id="hold" type="range" min="0" max="100"><output id="holdOut"></output></label><label id="hideRow" hidden><input id="hide" type="checkbox"> Hide while the target is lost</label></div>
+  <div class="line" id="staleRow" hidden><span>The clip or its track changed after these were attached.</span><button id="renew" class="text fill">Update All</button></div>
+  <div class="line" id="attachedRow" hidden><span>Attached</span><div id="attached"></div></div>
+</section>
+<footer id="attachFoot" hidden>
+  <button id="attachReset" class="text" title="Put the element back in its first position">Reset Position</button>
+  <span class="grow"></span>
+  <button id="attachCancel" class="text">Cancel</button>
+  <button id="attachApply" class="main accent" disabled>Apply Attachment</button>
+</footer>
+<footer id="trackFoot">
+  <button id="undo" class="text" title="Remove the last mark">Undo mark</button>
+  <button id="newTarget" class="text" title="Clear the marks and choose another target">New target</button>
+  <span class="grow"></span>
+  <button id="revert" class="text" hidden>Revert</button>
+  <button id="track" class="main">Track</button>
+  <button id="apply" class="main accent" disabled>Apply</button>
+</footer>
+<details id="advanced">
+  <summary>Adjustments</summary>
+  <div class="grid">
+    <label for="follow">Follow</label>
+    <div class="seg small" id="follow"><button data-v="region" class="on">Body part</button><button data-v="detail">Exact point</button></div>
+    <label for="smooth">Smoothing</label>
+    <div class="slide"><input id="smooth" type="range" min="0" max="100" value="35"><output id="smoothOut">35</output></div>
+    <label for="step">Keyframe every</label>
+    <div class="seg small" id="step"><button data-v="2" class="on">2 frames</button><button data-v="1">1 frame</button></div>
+    <label for="limit">Avoid black edges</label>
+    <span class="slide"><input id="limit" type="checkbox" checked><em id="limitNote" hidden>off: the clip has rotation</em></span>
+    <label for="blend">Blend at the ends</label>
+    <div class="slide"><input id="blend" type="range" min="0" max="30" value="10"><output id="blendOut">10 f</output></div>
+  </div>
+</details>
+<script src="cep.js"></script>
+<script src="platform.js"></script>
+<script src="log.js"></script>
+<script src="engine.js"></script>
+<script src="host.js"></script>
+<script src="shared/about.js"></script>
+<script src="fonts.js"></script>
+<script src="graphic.js"></script>
+<script src="captions.js"></script>
+<script src="attach.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

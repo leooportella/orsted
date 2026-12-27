@@ -1,0 +1,104 @@
+name: Windows, installed
+on:
+  workflow_call:
+    inputs:
+      products: { type: string, required: true }
+      catalog: { type: string, required: true }
+      drill: { type: string, default: nothing }
+permissions:
+  contents: write
+defaults:
+  run: { shell: pwsh }
+env:
+  ORSTED_TAG_PREFIX: ${{ inputs.catalog != 'main' && 'rehearsal-' || '' }}
+  PYTHONUTF8: 1
+jobs:
+  installed:
+    name: Update, panels, windows and shortcuts
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with: { go-version-file: packages/launcher/core/go.mod, cache-dependency-path: packages/launcher/core/go.sum }
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with: { dotnet-version: 10.0.x }
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with: { name: fragment, path: dist }
+      - name: Files of the drafts
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python build\release.py --branch "${{ inputs.catalog }}" collect dist\fragment.json windows-x64 --out in\new --earlier in\old
+          if ($LASTEXITCODE) { exit 1 }
+          dotnet build packages/shared/windows/tests -c Release -o stage -p:FileVersion=26.0.0.0
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory -Force "C:\Program Files\Adobe\Adobe Premiere Pro 2026", result | Out-Null
+          Copy-Item "stage\Adobe Premiere Pro.exe*" "C:\Program Files\Adobe\Adobe Premiere Pro 2026\"
+      - name: Launcher
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          $l = "$env:LOCALAPPDATA\Programs\Orsted Launcher"
+          $f = (Get-Content dist\fragment.json -Raw -Encoding utf8 | ConvertFrom-Json).launcher
+          if ($f) {
+            $k = $f[0].packages.'windows-x64'
+            gh release download "$($env:ORSTED_TAG_PREFIX)launcher-v$($f[0].version)" -R $env:GITHUB_REPOSITORY -p $k.file -D setup
+            if ((Get-FileHash "setup\$($k.file)").Hash.ToLower() -ne $k.sha256) { 'Another checksum'; exit 1 }
+            Start-Process "setup\$($k.file)" -ArgumentList '/S' -Wait
+            if ((& "$l\orsted-core.exe" version | Out-String).Trim() -ne $f[0].version) { 'The Launcher was not installed'; exit 1 }
+            Copy-Item in\new\* "$l\Packages\" -Force
+            Copy-Item "$l\orsted-core.exe" orsted-core.exe
+          } else {
+            cd packages\launcher\core; go build -o ..\..\..\orsted-core.exe .; exit $LASTEXITCODE
+          }
+      - name: A damaged file, on purpose
+        if: inputs.drill == 'windows'
+        run: |
+          $f = (Get-Content dist\fragment.json -Raw -Encoding utf8 | ConvertFrom-Json).tools[0].releases[0].packages.'windows-x64'.components[-1].file
+          $b = [IO.File]::ReadAllBytes("$PWD\in\new\$f"); $b[1000] = $b[1000] -bxor 1; [IO.File]::WriteAllBytes("$PWD\in\new\$f", $b); "Changed one byte of $f"
+      - name: Update from the earlier version, go back, diagnostics
+        run: |
+          node packages\launcher\tests\upgrade.mjs old "$PWD\orsted-core.exe" "$PWD\in\old" result
+          if ($LASTEXITCODE) { exit 1 }
+          node packages\launcher\tests\upgrade.mjs new "$PWD\orsted-core.exe" "$PWD\in\new" "$PWD\result"
+          exit $LASTEXITCODE
+      - name: Tracker
+        run: |
+          & "$env:LOCALAPPDATA\Orsted\Tracker\venv\python.exe" packages\tracker\tests\clips.py "D:\Medal é 日本\My clips"
+          if ($LASTEXITCODE) { exit 1 }
+          node packages\tracker\tests\panel.mjs "$env:APPDATA\Adobe\CEP\extensions\com.hostedcursor\client" "$env:LOCALAPPDATA\Orsted\Tracker" "D:\Medal é 日本\My clips"
+          exit $LASTEXITCODE
+      - name: Panels, windows and shortcuts
+        run: |
+          $e = "$env:APPDATA\Adobe\CEP\extensions"; $host_ = "C:\Program Files\Adobe\Adobe Premiere Pro 2026\Adobe Premiere Pro.exe"
+          $qs = "`"$e\com.orsted.quicksearch\bin\Orsted Quick Search.exe`""; $dl = "`"$e\com.orsted.downloader\bin\Orsted Downloader.exe`""; $sup = "`"$env:LOCALAPPDATA\Orsted\Downloader`""
+          npm install --prefix cep-run electron@45.8.2 --no-audit --no-fund 2>&1 | Select-Object -Last 2
+          node cep-run\node_modules\electron\install.js
+          $dist = "cep-run\node_modules\electron\dist"; Copy-Item "$dist\electron.exe" "$dist\CEPHtmlEngine.exe"
+          $keep = $env:PATH; $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $all = @(@('panels', "`"$PWD\$dist\CEPHtmlEngine.exe`"", "`"$PWD\packages\shared\windows\tests\cep`"", "`"$e`"", "`"D:\Medal é 日本\My clips`""), @('menu-search', $qs), @('menu-downloader', $dl, $sup), @('keys', $dl, $sup, $qs), @('search', $qs), @('downloader', $dl, $sup))
+          foreach ($t in $all) {
+            $n = $t[0]; "== $n"
+            $p = Start-Process $host_ -ArgumentList (@($n, "result\$n") + $t[1..9]) -PassThru -WorkingDirectory $PWD
+            if (-not $p.WaitForExit(1500000)) { $p.Kill(); 'TIMEOUT' }
+            $r = Get-Content "result\$n\result.txt" -Encoding utf8; $r; if ($r -match '^FAIL' -or -not ($r -match '^\d+/\d+$')) { $bad = 1 }
+            Get-Process "Orsted*", CEPHtmlEngine -ErrorAction SilentlyContinue | Stop-Process -Force
+          }
+          $env:PATH = $keep
+          exit [int]$bad
+      - name: Tests of new tools
+        run: python build\tool_tests.py windows-x64 "$env:LOCALAPPDATA" ${{ inputs.products }}
+      - name: Launcher window
+        run: |
+          $l = "$env:LOCALAPPDATA\Programs\Orsted Launcher"
+          if (-not (Test-Path "$l\Orsted Launcher.exe")) { 'This release has no Launcher'; exit 0 }
+          node packages\launcher\tests\upgrade.mjs remove "$PWD\orsted-core.exe" "$PWD\in\new" result
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item "stage\Adobe Premiere Pro.exe" "stage\Launcher Test.exe"; Copy-Item "stage\Adobe Premiere Pro.exe.config" "stage\Launcher Test.exe.config" -ErrorAction SilentlyContinue
+          $p = Start-Process "stage\Launcher Test.exe" -ArgumentList 'launcher', 'result\launcher', "`"$l\Orsted Launcher.exe`"" -PassThru -WorkingDirectory $PWD
+          if (-not $p.WaitForExit(1500000)) { $p.Kill(); 'TIMEOUT' }
+          $r = Get-Content result\launcher\result.txt -Encoding utf8; $r
+          if ($r -match '^FAIL' -or -not ($r -match '^\d+/\d+$')) { exit 1 }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with: { name: windows-installed, path: result, retention-days: 5 }

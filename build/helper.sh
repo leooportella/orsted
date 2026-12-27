@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+VERSION="$1"
+Q="$ROOT/packages/quick-search"
+A="$Q/extension/bin/Orsted Quick Search.app"
+rm -rf "$Q/extension/bin"
+mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
+swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macos14 "$ROOT/packages/shared/ui/Orsted.swift" "$Q"/native/Sources/*.swift -o "$A/Contents/MacOS/Orsted Quick Search"
+sed "s/@SHORT@/${VERSION%%-*}/g" "$Q/native/Info.plist" > "$A/Contents/Info.plist"
+cp "$ROOT/packages/shared/brand/Orsted.icns" "$A/Contents/Resources/"
+cp "$ROOT/THIRD_PARTY_NOTICES.md" "$A/Contents/Resources/THIRD-PARTY-NOTICES.md"
+cp "$ROOT/packages/shared/brand/logo-on-dark-600.png" "$A/Contents/Resources/logo-on-dark.png"
+codesign --force --sign "${ORSTED_SIGN_IDENTITY:--}" --identifier com.orsted.quicksearch.window "$A"
+codesign --verify --strict "$A"

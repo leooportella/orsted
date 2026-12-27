@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import { connect } from './cep.mjs';
+const [file, timeout = '280000'] = process.argv.slice(2);
+const host = new URL('../packages/quick-search/extension/host/quick-search.jsx', import.meta.url).pathname;
+const src = `(function(){if(!app.project||app.project.path.search(/ORSTED_(QA|GOLD[2-4]?|DEMO)\\.prproj$/)<0)return "NOT QA: "+(app.project?app.project.path:"none");$.evalFile(${JSON.stringify(host)});try{${fs.readFileSync(file, 'utf8')}}catch(E){return "JSX ERR "+E+" line "+E.line}})()`;
+fs.writeFileSync('/tmp/orsted_run.jsx', '\ufeff' + src);
+const t = setTimeout(() => { console.log('TIMEOUT'); process.exit(3); }, +timeout);
+const c = await connect(8113);
+console.log(await c.js(`new Promise(r=>new CSInterface().evalScript('$.evalFile("/tmp/orsted_run.jsx")',r))`));
+clearTimeout(t); c.close();

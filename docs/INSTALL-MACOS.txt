@@ -1,0 +1,25 @@
+Orsted Launcher for macOS
+
+Needs a Mac with Apple silicon, macOS 14 or later, and Adobe Premiere Pro 2023 or later.
+
+1. Drag Orsted Launcher to the Applications folder in this window.
+2. Open it from Applications.
+
+macOS will say that it cannot verify the developer. Orsted is free and is not signed with a paid Apple Developer certificate, so macOS asks you to confirm the first time:
+
+3. Click Done in the message.
+4. Open System Settings > Privacy & Security, scroll down to Security, and click Open Anyway next to Orsted Launcher.
+5. Confirm with your password or Touch ID. macOS does not ask again for this version.
+
+Do not turn off Gatekeeper. If the button does not appear, your Mac may be managed by a company or school that blocks this kind of app.
+
+You can compare the SHA-256 of the file you downloaded with the one on the release page:
+    shasum -a 256 <file you downloaded>
+
+Then install the tools you want, open Premiere Pro, and:
+    Quick Search    select a clip and press Option+Space
+    Downloader      copy a link and press Option+Shift+V
+    Tracker         Window > Extensions > Orsted Tracker
+
+Website: https://orsted.tools
+Help:    https://github.com/leooportella/orsted

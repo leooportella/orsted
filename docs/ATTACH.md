@@ -25,6 +25,7 @@ Only the frames needed to stay within 0.3 pixel become keyframes. After writing,
 For texts that were written, styled and cut in the timeline before the tracking.
 
 - Selecting them opens the clip under them. If it has no saved track, only the part under the texts is analyzed.
+- The texts are read only while the panel is in use. With the timeline in use, the panel asks for a click, because reading a text moves the playhead for a moment.
 - `ink` exports one frame of each text alone, with the other tracks hidden for a moment, and puts the tracks and the playhead back. The pictures go to the temporary folder and are deleted at once. On Windows, a folder without accents is preferred, and the public folder is used if the first one is refused. That gives the real picture for the preview and the real center of the letters, whatever the style.
 - All of them go to the same place relative to the target, on one line, even if some have letters that go below it.
 - Position and Scale of **Vector Motion** are written. The words, the style, the cuts and **Motion** are not touched. An animation that they already have is added to the track, or left out with **Keep their own movement**.

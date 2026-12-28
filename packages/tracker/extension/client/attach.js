@@ -396,7 +396,7 @@ const Attach = (() => {
       const lo = Math.max(S.cam.lo, from), hi = Math.min(S.cam.hi, from + count - 1);
       A.layer = Object.assign({}, l, { from, count, geo, dx: 0, dy: 0, at: clamp(S.frame, lo, hi) });
       if (l.kind === 'image' && l.path) { try { const q = await decode(l.path); Object.assign(A.layer, { bitmap: q.bitmap, w: q.w, h: q.h }); } catch (e) {} }
-      if (S.frame !== A.layer.at) P.go(A.layer.at);
+      if (S.frame !== A.layer.at) P.go(A.layer.at, false);
       P.ui();
     }
 
@@ -458,6 +458,8 @@ const Attach = (() => {
     const intact = (o, st) => Object.keys(st).every(k => { const j = +k.split('/')[1]; return Captions.near([o.position, o.scale, o.width][j], st[k]); });
 
     async function captions(ids) {
+      A.later = !P.active();
+      if (A.later) { A.cap = A.edit = A.seen = null; A.capNote = ''; P.ui(); return; }
       const r = await Host.call('layers', Object.assign({ ref: S.ref }, span())), texts = r.layers.filter(l => l.kind === 'graphic');
       A.list = r.layers;
       const want = texts.filter(l => ids ? ids.includes(l.nodeId) : l.picked);
@@ -507,7 +509,7 @@ const Attach = (() => {
         if (sid !== S.sid || A.kind !== 'captions') return;
         if (r.blank) A.capNote = `${MANY(r.blank)} ${r.blank === 1 ? 'is' : 'are'} not visible in the middle of the cut and ${r.blank === 1 ? 'was' : 'were'} left out.`;
         A.cap = r.all.length ? Object.assign({ dx: 0, dy: 0 }, look, { pieces: r.all }) : null;
-        if (A.cap && !shown(A.cap, S.frame)) P.go(clamp(first(r.all[0]), S.cam.lo, S.cam.hi));
+        if (A.cap && !shown(A.cap, S.frame)) P.go(clamp(first(r.all[0]), S.cam.lo, S.cam.hi), false);
       } finally { S.busy = false; A.reading = false; fields(); P.ui(); }
     }
 
@@ -587,7 +589,7 @@ const Attach = (() => {
       if (kind === 'text') { if (!A.text) A.text = { dx: 0, dy: above(), angle: 0 }; styles().catch(P.fail); }
       if (kind === 'layer') { A.layer = null; await layers(); }
       if (kind === 'captions') { A.cap = null; await captions(); }
-      if (kind && (S.frame < S.cam.lo || S.frame > S.cam.hi)) P.go(S.cam.lo);
+      if (kind && (S.frame < S.cam.lo || S.frame > S.cam.hi)) P.go(S.cam.lo, false);
       fields(); P.ui();
     }
 
@@ -802,7 +804,7 @@ const Attach = (() => {
       $('imageFields').hidden = !A.image; $('imageName').textContent = A.image ? A.image.name : 'or drop it on this panel'; $('imagePick').textContent = A.image ? 'Change…' : 'Choose Image…'; $('imagePick').hidden = !!A.edit;
       if (A.kind === 'captions') {
         const n = A.cap && A.cap.pieces ? A.cap.pieces.length : 0;
-        $('capCount').textContent = A.reading ? 'Reading the texts…' : n ? `${MANY(n)} selected. Drag ${n === 1 ? 'it' : 'them'} into place on the picture.` : 'Select the texts in the timeline.';
+        $('capCount').textContent = A.reading ? 'Reading the texts…' : A.later ? 'Click this panel to read the selected texts.' : n ? `${MANY(n)} selected. Drag ${n === 1 ? 'it' : 'them'} into place on the picture.` : 'Select the texts in the timeline.';
         $('capAll').hidden = A.reading || !!n || !A.offer; if (A.offer) $('capAll').textContent = `Use All on V${A.offer.track + 1} (${A.offer.ids.length})`;
         $('capFields').hidden = $('capMore').hidden = !n; $('capNote').textContent = A.capNote || ''; $('capNote').hidden = !A.capNote;
         $('capDistance').checked = prefs.distance && !!A.size; $('capDistance').disabled = !A.size; $('capDistanceLabel').title = A.size ? 'The text grows when the target gets closer and shrinks when it goes away' : 'This path was saved without the distance.';
@@ -862,9 +864,10 @@ const Attach = (() => {
     return {
       A, style, renew, paint, layerPaint, draw, down, sync, ui, apply, use, choose, pick, layer, point, plan, layerPlan, remove, edit, dropped,
       get on() { return A.on; }, touches, captions, capPlan, spot, holds: p => A.on && (A.kind === 'layer' || (!!p && !!p.sel && p.sel === A.seen)),
-      texts(p) { if (A.on && !S.busy && !A.drag && p.sel !== A.seen && (!A.kind || A.kind === 'captions')) { A.seen = p.sel; A.kind = 'captions'; return captions(); } },
+      texts(p) { if (A.on && !S.busy && !A.drag && p.sel !== A.seen && (!A.kind || A.kind === 'captions') && (!A.later || P.active())) { A.seen = p.sel; A.kind = 'captions'; return captions(); } },
       selected(p) { if (!S.busy && p.sel && p.sel !== A.seen) { A.seen = p.sel; if (p.sel !== S.ref.nodeId) return layers(p.sel).then(P.ui); } },
-      reset() { Object.assign(A, { on: false, kind: null, path: null, ready: null, text: null, image: null, layer: null, cap: null, size: null, offer: null, prior: [], capNote: '', reading: false, list: [], done: [], edit: null, drag: null, seen: null, lost: false }); cv.style.cursor = ''; },
+      reset() { Object.assign(A, { on: false, kind: null, path: null, ready: null, text: null, image: null, layer: null, cap: null, size: null, offer: null, prior: [], capNote: '', reading: false, list: [], done: [], edit: null, drag: null, seen: null, later: false, lost: false }); cv.style.cursor = ''; },
+      settle(p) { if (A.later && !touches(p)) { A.later = false; P.ui(); } },
     };
   }
 

@@ -1,7 +1,7 @@
 (() => {
   const fs = require('fs'), path = require('path');
   const $ = id => document.getElementById(id);
-  const TPS = 254016000000, VERSION = '1.4.1';
+  const TPS = 254016000000, VERSION = '1.4.2';
   Log.open(Engine.home, 'panel', VERSION);
   const cv = $('canvas'), cx = cv.getContext('2d'), bar = $('bar'), bx = bar.getContext('2d');
   const prefsFile = path.join(Engine.home, 'prefs.json'), ledgerFile = path.join(Engine.home, 'applied.json');
@@ -376,14 +376,18 @@
     if (!S.ref) return;
     S.frame = Math.max(0, Math.min(S.ref.frames - 1, Math.round(i)));
     draw();
-    if (sync) { clearTimeout(go.t); go.t = setTimeout(() => { if (S.ref && !S.playing) { S.cti = S.ref.start + S.frame * S.ref.tb; Host.call('seek', { seqId: S.ref.seqId, ticks: S.cti }).catch(() => {}); } }, 120); }
+    if (!sync) return;
+    const ref = S.ref;
+    clearTimeout(go.t);
+    go.t = setTimeout(() => { if (S.ref !== ref || S.playing) return; S.cti = ref.start + S.frame * ref.tb; Host.call('seek', { seqId: ref.seqId, ticks: S.cti }).catch(() => {}); }, 120);
   }
 
   function play(on) {
     if (!S.sid) return;
+    const was = S.playing;
     S.playing = on;
     $('playIcon').setAttribute('d', on ? 'M4 3h3v10H4zM9 3h3v10H9z' : 'M5 3l8 5-8 5z');
-    if (!on) { go(S.frame); return; }
+    if (!on) { go(S.frame, was); return; }
     const [lo, hi] = S.st ? S.st.range : [0, S.ref.frames - 1];
     let from = S.frame >= hi || S.frame < lo ? lo : S.frame, t0 = performance.now();
     const fps = TPS / S.ref.tb;
@@ -865,6 +869,7 @@
         const key = [p.seqId, p.nodeId, p.start, p.end, p.inPoint].join();
         const other = p.count === 1 && !cur && !run && !attach.holds(p) && !attach.touches(p) && !(p.media === false && S.sid);
         if (S.next && !other) { S.next = false; notice(''); }
+        attach.settle(p);
         if (other && poll.tried !== key) { if (Active.on()) { poll.tried = key; await load(); } else waiting(p.name || 'the selected clip'); }
         else if (attach.touches(p) && !(attach.on && attach.A.kind === 'layer')) await attach.texts(p);
         else if (attach.holds() && (p.count === 1 || p.over === 1)) await attach.selected(p);
@@ -912,7 +917,7 @@
     cacheSize();
   });
 
-  const attach = Attach.mount({ fresh, S, cv, cx, prefs, TPS, base, box, ring, draw, ui, go, play, notice, fail, act, read, save, store: () => save(prefsFile, prefs) });
+  const attach = Attach.mount({ active: Active.on, fresh, S, cv, cx, prefs, TPS, base, box, ring, draw, ui, go, play, notice, fail, act, read, save, store: () => save(prefsFile, prefs) });
   emptyCache();
   layout(); ui();
   window.__hc = { Zoom, Detail, box, view, attach, Nests, Active, S, load, apply, revert, go, play, prefs };

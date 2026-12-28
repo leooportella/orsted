@@ -2,6 +2,14 @@
 
 Each tool has its own version. Dates and downloads are on the Releases page.
 
+## 2026-12-28
+
+### Orsted Tracker 1.4.2
+- Fixed: after **Attach** was used, selecting a text or a graphic in the timeline could move the playhead to the start of that text. The panel did this while it was only visible, not in use.
+- Fixed: selecting another clip while the panel was in use could move the playhead to a position of the clip before.
+- The panel now moves the playhead only when you use the panel. Selected texts are read when you click it.
+- The tracking and its keyframes are the same.
+
 ## 2026-12-27
 
 ### Orsted Tracker 1.4.1

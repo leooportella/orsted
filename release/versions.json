@@ -25,15 +25,15 @@
       "open": { "macos": "open it from Window > Extensions.", "windows": "open it from Window > Extensions." },
       "disposable": ["support/cache", "support/logs"],
       "userData": ["support/applied.json", "support/attached.json", "support/prefs.json", "support/tracks"],
-      "version": "1.4.1",
+      "version": "1.4.2",
       "channel": "stable",
       "settings": 1,
       "premiere": { "minimum": "23.0", "verified": { "macos-arm64": ["26.0"] } },
-      "date": "2026-12-27",
+      "date": "2026-12-28",
       "notes": [
-        "Added interactive preview zoom and panning, making it easier to accurately select and track small objects.",
-        "Scroll or pinch over the preview to zoom, up to 3200%. Hold Space or the middle mouse button and drag to move.",
-        "While zoomed, the preview shows the original frame with all of its detail."
+        "Fixed: the playhead could jump forward or back when you selected a text, a graphic or another clip in the timeline.",
+        "The panel now moves the playhead only when you use the panel.",
+        "Selected texts are read when you click the panel, not while you edit in the timeline."
       ],
       "known": {
         "windows-x64": ["On Windows the analysis runs on the processor, so it takes longer than on a Mac with Apple silicon."]

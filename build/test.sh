@@ -14,7 +14,7 @@ python3 -m compileall -q build packages/tracker/engine/hosted_cursor packages/do
 if git grep -nIE "[áàâãéêíóôõúçÁÉÍÓÚÇ]" -- 'packages/*/extension/*.js' 'packages/*/extension/*.jsx' 'packages/*/extension/*.html' 'packages/*/engine/hosted_cursor/*.py' 'packages/*/engine/orsted_downloader/*.py' 'packages/*.swift' 'packages/launcher/windows/*' 'packages/*/windows/*.cs' ':!*/tests/*' ':!*/Tests/*' ':!packages/downloader/engine/orsted_downloader/selftest.py'; then echo "Interface text must be in English"; exit 1; fi
 
 say "Panels"
-node --test --test-force-exit packages/shared/cep/*.test.js packages/quick-search/test/unit.js packages/quick-search/test/service.js packages/tracker/tests/attach.test.js packages/tracker/tests/captions.test.js packages/tracker/tests/view.test.js
+node --test --test-force-exit packages/shared/cep/*.test.js packages/quick-search/test/unit.js packages/quick-search/test/service.js packages/tracker/tests/attach.test.js packages/tracker/tests/captions.test.js packages/tracker/tests/view.test.js packages/tracker/tests/playhead.test.js
 
 say "Launcher core"
 (cd packages/launcher/core && test -z "$(gofmt -l .)" && GOOS=darwin GOARCH=arm64 go vet . && GOOS=windows GOARCH=amd64 go vet .)

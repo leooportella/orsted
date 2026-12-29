@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "signature": {"key": "release-2026", "value": "/aItMXzM9FmGlBKK7ads6XwcTOAbGBM1ACERJ+wfHgyp24RKSu/HycJXEw35zqREYgDEiFwhvjbH8b7j5kDbCw=="},
- "serial": 29975167,
+ "signature": {"key": "release-2026", "value": "Dt3hLBHbA070zIULkDP9f0xD65knZ/EpbMhpd5Wu+p6V9v+968zX1PNHE2eW9eYBeA5QSEJzsbi3rjxOk++UDQ=="},
+ "serial": 29976293,
  "launcher": [
   {
    "version": "0.5.1",
@@ -1343,6 +1343,88 @@
       }
      },
      "withdrawn": "It was replaced by 0.2.2."
+    }
+   ]
+  },
+  {
+   "id": "curves",
+   "name": "Orsted Curves",
+   "summary": "Create and apply custom easing curves between keyframes in Premiere Pro.\nNot fully tested on Windows yet, so bugs are possible.\nPremiere Pro 2023+ · Windows & macOS",
+   "icon": "curve",
+   "extensionId": "com.orsted.curves",
+   "support": {
+    "macos": "Orsted/Curves",
+    "windows": "Orsted/Curves"
+   },
+   "open": {
+    "macos": "open it from Window > Extensions.",
+    "windows": "open it from Window > Extensions."
+   },
+   "disposable": [
+    "support/logs",
+    "support/lock",
+    "support/library.json.damaged",
+    "support/settings.json.damaged"
+   ],
+   "userData": [
+    "support/library.json",
+    "support/library.json.bak",
+    "support/settings.json",
+    "support/records"
+   ],
+   "symbol": "point.topleft.down.curvedto.point.bottomright.up",
+   "glyph": "M2.5 13 C9.5 13 6.5 3 13.5 3 M2.5 13 H7 M13.5 3 H9",
+   "releases": [
+    {
+     "version": "0.1.0-rc.5",
+     "bundleVersion": "0.1.0",
+     "channel": "rc",
+     "date": "2026-12-29",
+     "notes": "- Drag the line, its ends or its handles to draw a curve, and click Apply to use it between two keyframes.\n- Apply another curve at any time. It takes the place of the one before.\n- Restore takes the curve off and keeps your keyframes as they were.\n- Works with Position, Scale, Rotation, Opacity, Transform and other number controls.\n- Save a curve with one click. Your own curves come first, before the presets.",
+     "known": [],
+     "settings": 1,
+     "premiere": {
+      "minimum": "23.0",
+      "verified": {
+       "macos-arm64": [
+        "26.0"
+       ]
+      }
+     },
+     "packages": {
+      "macos-arm64": {
+       "minimumOS": "14.0",
+       "components": [
+        {
+         "id": "extension",
+         "file": "Orsted-Curves-0.1.0-rc.5-macOS-arm64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/curves-v0.1.0-rc.5/Orsted-Curves-0.1.0-rc.5-macOS-arm64-extension.tar.gz",
+         "sha256": "8253c87270e7d62cb984e9ad2f050447895a9684e5d4347df76db1999b2c8ce4",
+         "size": 185669,
+         "installedSize": 460099,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": []
+      },
+      "windows-x64": {
+       "minimumOS": "10.0.17763",
+       "components": [
+        {
+         "id": "extension",
+         "file": "Orsted-Curves-0.1.0-rc.5-Windows-x64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/curves-v0.1.0-rc.5/Orsted-Curves-0.1.0-rc.5-Windows-x64-extension.tar.gz",
+         "sha256": "8253c87270e7d62cb984e9ad2f050447895a9684e5d4347df76db1999b2c8ce4",
+         "size": 185669,
+         "installedSize": 460099,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": []
+      }
+     }
     }
    ]
   }

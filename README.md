@@ -9,6 +9,7 @@ Simple on the surface. Powerful underneath.
 | **Orsted Tracker** | Automatic motion tracking and keyframe generation for Premiere Pro. |
 | **Orsted Quick Search** | Find and apply effects, presets and editing commands instantly. |
 | **Orsted Downloader** | Download authorized media and import it directly into your editing workflow. |
+| **Orsted Curves** | Create and apply custom easing curves between keyframes. Release candidate. |
 
 You install, update and remove each one on its own with **Orsted Launcher**.
 
@@ -40,7 +41,7 @@ You install, update and remove each one on its own with **Orsted Launcher**.
 
 Get Orsted Launcher from [orsted.tools](https://orsted.tools), or take the `.exe` for Windows or the `.dmg` for macOS from the [latest release](https://github.com/leooportella/orsted/releases/latest).
 
-You also need Premiere Pro 2023 or later and about 3 GB of free space to install all three tools. No administrator password, account, Python or FFmpeg is needed.
+You also need Premiere Pro 2023 or later and about 3 GB of free space to install all the tools. No administrator password, account, Python or FFmpeg is needed.
 
 ### Windows
 
@@ -65,7 +66,7 @@ Never turn off Gatekeeper, SmartScreen or your antivirus to install Orsted. On a
 | Download the copied link as video | Alt+Shift+V | ⌥⇧V |
 | Download the copied link as audio | Alt+Shift+A | ⌥⇧A |
 | Open the Downloader | Alt+Shift+D | ⌥⇧D |
-| Open the Tracker | Window > Extensions | Window > Extensions |
+| Open the Tracker or Curves | Window > Extensions | Window > Extensions |
 
 The shortcuts work while Premiere Pro is in front, and you can change them in each tool's settings. The [user guide](docs/GUIDE.md) covers every function and limit.
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-for P in tracker; do
+for P in tracker curves; do
   D="$ROOT/packages/$P/extension/client/shared"
   mkdir -p "$D"
   cp "$ROOT/packages/shared/ui/orsted.css" "$ROOT/packages/shared/ui/about.js" "$D/"

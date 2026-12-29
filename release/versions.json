@@ -128,6 +128,36 @@
           "selfTest": { "runtime": "support/runtime", "module": "orsted_downloader.selftest", "path": ["support/engine", "support/engine/backend"], "seconds": 300 }
         }
       }
+    },
+    {
+      "id": "curves",
+      "name": "Orsted Curves",
+      "summary": "Create and apply custom easing curves between keyframes in Premiere Pro.\nNot fully tested on Windows yet, so bugs are possible.\nPremiere Pro 2023+ · Windows & macOS",
+      "icon": "curve",
+      "symbol": "point.topleft.down.curvedto.point.bottomright.up",
+      "glyph": "M2.5 13 C9.5 13 6.5 3 13.5 3 M2.5 13 H7 M13.5 3 H9",
+      "extension": "curves",
+      "extensionId": "com.orsted.curves",
+      "support": { "macos": "Orsted/Curves", "windows": "Orsted/Curves" },
+      "open": { "macos": "open it from Window > Extensions.", "windows": "open it from Window > Extensions." },
+      "disposable": ["support/logs", "support/lock", "support/library.json.damaged", "support/settings.json.damaged"],
+      "userData": ["support/library.json", "support/library.json.bak", "support/settings.json", "support/records"],
+      "version": "0.1.0-rc.5",
+      "channel": "rc",
+      "settings": 1,
+      "premiere": { "minimum": "23.0", "verified": { "macos-arm64": ["26.0"] } },
+      "date": "2026-12-29",
+      "notes": [
+        "Drag the line, its ends or its handles to draw a curve, and click Apply to use it between two keyframes.",
+        "Apply another curve at any time. It takes the place of the one before.",
+        "Restore takes the curve off and keeps your keyframes as they were.",
+        "Works with Position, Scale, Rotation, Opacity, Transform and other number controls.",
+        "Save a curve with one click. Your own curves come first, before the presets."
+      ],
+      "packages": {
+        "macos-arm64": { "components": [["extension", "archive", "extension"]], "required": [] },
+        "windows-x64": { "components": [["extension", "archive", "extension"]], "required": [] }
+      }
     }
   ]
 }

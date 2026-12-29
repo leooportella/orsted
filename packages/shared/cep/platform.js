@@ -4,7 +4,7 @@ const Platform = (() => {
   function make({ win = process.platform === 'win32', home = os.homedir(), env = process.env } = {}) {
     const p = win ? path.win32 : path.posix;
     const data = win ? p.join(env.LOCALAPPDATA || p.join(home, 'AppData/Local'), 'Orsted') : p.join(home, 'Library/Application Support');
-    const FOLDERS = win ? { tracker: 'Tracker', search: 'Quick Search', downloader: 'Downloader' } : { tracker: 'Hosted Cursor', search: 'Orsted/Quick Search', downloader: 'Orsted/Downloader' };
+    const FOLDERS = win ? { tracker: 'Tracker', search: 'Quick Search', downloader: 'Downloader', curves: 'Curves' } : { tracker: 'Hosted Cursor', search: 'Orsted/Quick Search', downloader: 'Orsted/Downloader', curves: 'Orsted/Curves' };
     const MAC = { 49: 32, 27: 45, 24: 61, 33: 91, 30: 93, 41: 59, 39: 39, 42: 92, 43: 44, 47: 46, 44: 47, 50: 96, 0: 65, 1: 83, 2: 68, 3: 70, 4: 72, 5: 71, 6: 90, 7: 88, 8: 67, 9: 86, 11: 66, 12: 81, 13: 87, 14: 69, 15: 82, 16: 89, 17: 84, 18: 49, 19: 50, 20: 51, 21: 52, 22: 54, 23: 53, 25: 57, 26: 55, 28: 56, 29: 48, 31: 79, 32: 85, 34: 73, 35: 80, 37: 76, 38: 74, 40: 75, 45: 78, 46: 77 };
     const WIN = { 186: 59, 187: 61, 188: 44, 189: 45, 190: 46, 191: 47, 192: 96, 219: 91, 220: 92, 221: 93, 222: 39 };
     const MODS = win ? { ctrl: 2, control: 2, alt: 1, opt: 1, shift: 4 } : { command: 256, opt: 2048, shift: 512, ctrl: 4096 };

@@ -84,6 +84,45 @@ Copy a link from YouTube, TikTok or Instagram, go back to Premiere and press **�
 - YouTube's AAC sound starts about 36 ms later than its Opus sound. If you download the video and, separately, a WAV of the same link, they can be one or two frames apart.
 - If Premiere refuses a file, it shows its own message. Close it to continue.
 
+## Curves
+
+Open it from **Window > Extensions > Orsted Curves**.
+
+1. Select one clip that has two keyframes, and put the playhead between them.
+2. Draw the curve, or choose a preset.
+3. Click **Apply**. To try another curve, choose it and click **Apply** again. **Restore** takes the curve off.
+
+A curve changes only how the value travels between your two keyframes. The keyframes stay as they are.
+
+| Action | How |
+|---|---|
+| Bend the curve | Drag the line, one of its ends, or a handle |
+| Save the curve | Click **+** in the strip. Right-click the saved curve to rename it |
+| Keep one direction | ⇧ while you drag |
+| Move one handle without the other | ⌥ while you drag |
+| Mirror the handles | ⌘ while you drag |
+| Add a point | Double-click the curve |
+| Delete a point | Select it and press Delete |
+| Apply | Return, with the panel in use |
+| Cancel a drag | Esc |
+| Copy, paste, CSS, save | Right-click the graph |
+| Overshoot, frequency, strength, exact numbers | Click the name of the curve |
+
+- **The square.** It goes from the first keyframe to the second, and it never moves. Drag above or below it to go past a value and come back. A handle that leaves the panel waits at its edge. To the left and right, the handle can leave but the line stops at the side, because the movement cannot go back in time.
+- **More than one property.** When the clip has keyframes at the same times in several properties, choose one or more of them. Nothing is chosen for you.
+- **Library.** The button with four squares opens all presets and your own curves, with folders, favorites, import and export. The strip has your own curves first, then your favorite presets and four others.
+- **Precision.** **Automatic** writes as few keyframes as it can without a visible difference. **⋯ > Every Frame** writes one per frame.
+
+### Limits
+
+- Release candidate. Tested in Premiere Pro 2026 on macOS, and not yet in Premiere Pro on Windows or in earlier versions.
+- **⌘Z in Premiere does not undo a curve.** Premiere does not record these changes, so ⌘Z undoes what you did before. Use **Restore**.
+- Restore works while the keyframes are the ones that Curves wrote. If you change them by hand, Curves says so and changes nothing. Remove the points between your two keyframes to start again.
+- A copy or a part of a cut clip asks before it uses the curve of the original.
+- Clips with changed speed, reversed clips and Hold keyframes are not changed. A Position path that bends must be set to **Spatial Interpolation > Linear** first.
+- One clip at a time. Premiere does not tell extensions which keyframes are selected, so the playhead chooses the pair.
+- Opacity stops at 0 and 100, also with a curve that goes beyond.
+
 ## Tracker
 
 1. Select one video clip and set Scale the way you want.

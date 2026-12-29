@@ -20,6 +20,7 @@ result/
 *.prin
 packages/tracker/models/
 packages/tracker/extension/client/shared/
+packages/curves/extension/client/shared/
 packages/*/extension/bin/
 packages/*/extension/client/platform.js
 packages/*/extension/client/cep.js

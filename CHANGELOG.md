@@ -2,6 +2,16 @@
 
 Each tool has its own version. Dates and downloads are on the Releases page.
 
+## 2026-12-29
+
+### Orsted Curves 0.1.0-rc.5
+- New tool, as a release candidate. Drag the line, its ends or its handles to draw a curve, or choose one of 31 presets, and click **Apply** to use it between two keyframes.
+- Apply another curve at any time. It takes the place of the one before, without extra keyframes. **Restore** takes the curve off and gives your keyframes back.
+- Works with Position, Scale, Rotation, Opacity, Transform and other number controls, one at a time or together when their keyframes are at the same times.
+- It changes only the keyframes that it made. If you edit them, or if the clip is a copy, it says so and changes nothing.
+- Save a curve with one click. Your own curves come before the presets, with folders, favorites, import and export. Copy and paste a curve, also as CSS.
+- Not tested in Premiere Pro on Windows yet.
+
 ## 2026-12-28
 
 ### Orsted Tracker 1.4.3

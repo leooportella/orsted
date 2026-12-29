@@ -43,6 +43,7 @@ Intel Macs and Windows on ARM are not supported. The macOS programs and the Trac
 | Tracker: attach an image or an existing layer | ExtendScript `Track.overwriteClip`, `ComponentParam` | Yes | Expected. Adding a track when none is free uses QE and is best effort |
 | Tracker: attach the selected texts | `ComponentParam`, `Track.setMute`, and `exportFramePNG` from QE | The first two, yes. QE, no | Best effort |
 | Tracker: attach a new text | `Sequence.importMGT` with a template that Orsted writes | The call, yes. The content of the template, no | Best effort |
+| Curves: read and write keyframes, Restore | ExtendScript `TrackItem`, `ComponentParam` | Yes | Expected. Checked in 26.0 on macOS, and with a simulation of 23.x to 26.x |
 | Downloader: import, bins, find an imported file | ExtendScript `Project.importFiles`, `ProjectItem` | Yes | Expected |
 | Quick Search: read and write effect values | ExtendScript `ComponentParam` | Yes | Expected |
 | Quick Search: list effects, apply effects and transitions | QE scripting interface | No | Best effort |

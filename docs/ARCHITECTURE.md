@@ -88,6 +88,20 @@ It follows the Quick Search design and compiles its `Surface.swift` and `Hotkeys
 
 **Import.** The host looks for the file in the project before importing, so retries never import twice. A file counts as imported only when the project returns an item with that path.
 
+## Curves
+
+| Part | Does |
+|---|---|
+| `client/lib/easing.js` | The mathematics of the curves. Knows nothing about Premiere |
+| `client/lib/plan.js` | Which properties are supported, their limits, and the fewest keyframes that follow the curve |
+| `client/lib/records.js`, `disk.js` | The restore data, written to disk before the first change, and a lock against two changes at once |
+| `client/lib/library.js` | Presets, favorites, aliases and settings |
+| `client/lib/core.js` | Finds the target, applies and restores |
+| `host/curves.jsx` | The only part that talks to Premiere. It checks the clip again, writes, reads back, and takes its own changes back if they do not match |
+| `client/provider.js` | A way for other Orsted tools to use the same curves. It has a version number, `API` |
+
+A point is removed only when its time and value are the ones in the restore data. The number of keyframes is never taken as proof. A move to UXP would replace `host/curves.jsx` and `client/lib/bridge.js`.
+
 ## Launcher
 
 The Launcher has no list of tools in its code. It joins three sources, in this order:

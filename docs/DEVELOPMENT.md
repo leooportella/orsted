@@ -9,6 +9,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the parts talk to each other.
 | `packages/shared` | Brand, panel styles, `cep/` (panel bridge and system differences), `ui/` (Swift), `windows/` (C#) |
 | `packages/tracker` | CEP panel, ExtendScript host, Python engine |
 | `packages/quick-search`, `packages/downloader` | CEP service, ExtendScript host, `native/` (macOS window), `windows/` (Windows window). The Downloader also has a Python engine |
+| `packages/curves` | CEP panel, ExtendScript host. No engine and no window program |
 | `packages/launcher` | `core/` (Go, both systems), `Sources/` (macOS window), `windows/` (Windows window and installer) |
 | `build`, `release`, `licenses` | Packaging, versions and dependency inventory |
 | `tools` | Helpers for development inside Premiere Pro on macOS |
@@ -52,6 +53,8 @@ It types real keys, so do not use the computer while it runs. The first argument
 | `keys` | Shortcuts: conflicts, changes, restart, repeated presses |
 | `panels` | The installed panels in Electron, which stands in for the panel browser: menu, preview, tracking and applying |
 
+`node --test packages/curves/tests/*.test.js` tests Curves with a simulated Premiere Pro. `python3 packages/curves/tests/ui/panel.py <folder for pictures>` opens its panel in a browser with the same simulation. It needs Playwright.
+
 `packages/tracker/tests/panel.mjs` opens clips the way the panel does, with good, damaged and missing files and with broken engines. It runs on macOS and Windows. `packages/launcher/tests/upgrade.mjs` updates from an earlier installer and goes back. **Windows, installed** in GitHub Actions runs all of them with the packaged installer.
 
 **The Release workflow runs all of them before every release.** Testing the engine alone is not enough, and none of this replaces a test in Premiere Pro.
@@ -62,7 +65,7 @@ It types real keys, so do not use the computer while it runs. The first argument
 2. Enable unsigned extensions for your user. CEP 11 is used by Premiere Pro 2023 and 2024, CEP 12 by 2025 and 2026:
    - macOS: `defaults write com.adobe.CSXS.12 PlayerDebugMode 1`
    - Windows: create the text value `PlayerDebugMode` = `1` in `HKEY_CURRENT_USER\Software\Adobe\CSXS.12`
-3. Copy or link `packages/<tool>/extension` into the CEP folder, with the name of its identifier (`com.hostedcursor`, `com.orsted.quicksearch`, `com.orsted.downloader`):
+3. Copy or link `packages/<tool>/extension` into the CEP folder, with the name of its identifier (`com.hostedcursor`, `com.orsted.quicksearch`, `com.orsted.downloader`, `com.orsted.curves`):
    - macOS: `~/Library/Application Support/Adobe/CEP/extensions/`
    - Windows: `%APPDATA%\Adobe\CEP\extensions\`
 4. Build the window program into `extension/bin`: `bash build/helper.sh <version>` or `bash build/downloader.sh <version>` on macOS, `dotnet build packages/<tool>/windows -c Release -o packages/<tool>/extension/bin` for Windows.

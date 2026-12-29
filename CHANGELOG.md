@@ -4,6 +4,11 @@ Each tool has its own version. Dates and downloads are on the Releases page.
 
 ## 2026-12-28
 
+### Orsted Tracker 1.4.3
+- Fixed: the error "Cannot read properties of null (reading 'lo')" on Mac and Windows. It appeared when a clip with a saved track got a new mark, and **Apply** was clicked before **Track**. The panel now asks for **Track**, and **Apply** waits for it.
+- Fixed: two quick clicks on **Track** could stop the analysis with an error.
+- The tracking and its keyframes are the same.
+
 ### Orsted Tracker 1.4.2
 - Fixed: after **Attach** was used, selecting a text or a graphic in the timeline could move the playhead to the start of that text. The panel did this while it was only visible, not in use.
 - Fixed: selecting another clip while the panel was in use could move the playhead to a position of the clip before.

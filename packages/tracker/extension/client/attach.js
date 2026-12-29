@@ -70,11 +70,11 @@ const Attach = (() => {
       if (!A.on || !S.cam) return;
       const n = S.ref.frames, w = S.info.width * S.info.par, h = S.info.height, same = v => Array(n).fill(v), sid = S.sid;
       const r = await Engine.call('camera', { sid, follow: prefs.follow, geo: { seqW: w, seqH: h, fit: 1, scaleX: same(100), scaleY: same(100), rotation: same(0), anchor: same([.5, .5]), position: same([.5, .5]) }, options: { smooth: prefs.hold, step: 1, limit: false, blendIn: 0, blendOut: 0 } });
-      if (sid !== S.sid) return;
+      if (sid !== S.sid || !S.cam) return;
       A.path = bridge(r.pos.map(p => [1 - p[0], 1 - p[1]]), r.status);
       A.lost = r.status.some(s => s === LOST);
       const d = await Engine.call('distance', { sid }).catch(() => ({ size: null }));
-      if (sid !== S.sid) return;
+      if (sid !== S.sid || !S.cam) return;
       A.size = d.size ? grow(d.size) : null;
     }
 
@@ -506,7 +506,7 @@ const Attach = (() => {
       A.cap = null; S.busy = true; A.reading = true; P.ui();
       try {
         const r = await pieces(list, bases);
-        if (sid !== S.sid || A.kind !== 'captions') return;
+        if (sid !== S.sid || !S.cam || A.kind !== 'captions') return;
         if (r.blank) A.capNote = `${MANY(r.blank)} ${r.blank === 1 ? 'is' : 'are'} not visible in the middle of the cut and ${r.blank === 1 ? 'was' : 'were'} left out.`;
         A.cap = r.all.length ? Object.assign({ dx: 0, dy: 0 }, look, { pieces: r.all }) : null;
         if (A.cap && !shown(A.cap, S.frame)) P.go(clamp(first(r.all[0]), S.cam.lo, S.cam.hi), false);
@@ -582,13 +582,14 @@ const Attach = (() => {
     async function choose(kind) {
       await A.ready;
       if (!A.path) await sync();
-      if (!A.on || !A.path) return;
+      if (!A.on || !A.path || !S.cam) return;
       if (A.edit && A.edit.kind !== kind) A.edit = null;
       A.kind = kind;
       cv.style.cursor = '';
       if (kind === 'text') { if (!A.text) A.text = { dx: 0, dy: above(), angle: 0 }; styles().catch(P.fail); }
       if (kind === 'layer') { A.layer = null; await layers(); }
       if (kind === 'captions') { A.cap = null; await captions(); }
+      if (!S.cam) return;
       if (kind && (S.frame < S.cam.lo || S.frame > S.cam.hi)) P.go(S.cam.lo, false);
       fields(); P.ui();
     }

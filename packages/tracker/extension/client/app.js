@@ -1,7 +1,7 @@
 (() => {
   const fs = require('fs'), path = require('path');
   const $ = id => document.getElementById(id);
-  const TPS = 254016000000, VERSION = '1.4.2';
+  const TPS = 254016000000, VERSION = '1.4.3';
   Log.open(Engine.home, 'panel', VERSION);
   const cv = $('canvas'), cx = cv.getContext('2d'), bar = $('bar'), bx = bar.getContext('2d');
   const prefsFile = path.join(Engine.home, 'prefs.json'), ledgerFile = path.join(Engine.home, 'applied.json');
@@ -556,6 +556,12 @@
     if (sid) await Engine.call('close', { sid }).catch(() => {});
   }
 
+  function take(st) {
+    S.st = st;
+    if (st.tracked || !S.cam) return;
+    S.cam = null; S.view = 'source';
+  }
+
   let watching = false;
   async function watch() {
     if (watching) return;
@@ -567,7 +573,7 @@
         if (!S.sid) break;
         if (sid !== S.sid) continue;
         const was = S.st && S.st.job && S.st.job.state;
-        S.st = st; hold();
+        take(st); hold();
         if (st.error) notice(st.error + (st.errorId ? ' (' + st.errorId + ')' : ''), 'bad');
         const now = st.job && st.job.state;
         if (was === 'running' && now !== 'running') await finished(st.job);
@@ -583,9 +589,10 @@
   async function finished(job) {
     if (job.state === 'done') {
       await camera();
+      if (!S.cam) return;
       S.view = 'framed';
       const p = await Host.call('peek').catch(() => null), texts = attach.on || attach.touches(p);
-      if (texts) { if (S.frame < S.st.range[0] || S.frame > S.st.range[1]) go(S.st.range[0], false); await attach.use(true); }
+      if (texts) { if (S.frame < S.st.range[0] || S.frame > S.st.range[1]) go(S.st.range[0], false); await attach.use(true); if (!S.cam) return; }
       const seg = S.cam.segments, lost = seg.filter(s => s.type === 'lost').length, est = seg.filter(s => s.type === 'estimated').length;
       if (lost) notice(`The target was lost in ${lost === 1 ? '1 section' : lost + ' sections'}. Go to the alert and click the target again.`, 'warn', 'Go to alert', () => jump(1, 'lost'));
       else if (est) notice(`${est === 1 ? '1 short section was estimated' : est + ' short sections were estimated'} while the target was hidden.`, 'warn', 'Show', () => jump(1, 'estimated'));
@@ -666,16 +673,16 @@
     }
     const [lo, hi] = range();
     if (S.frame < lo || S.frame > hi) { notice('This frame is outside the chosen range.', 'warn'); draw(); return; }
-    const sid = S.sid;
+    const sid = S.sid, had = !!S.cam;
     if (S.next) { draw(); return; }
     S.pending = { frame: S.frame, x: m.x, y: m.y };
     S.busy = true; S.view = 'source'; ui();
     try {
       const st = await Engine.call('mark', { sid, frame: S.frame, x: m.x, y: m.y, box: bb });
       if (sid !== S.sid) return;
-      S.st = st;
+      take(st);
       if (S.st.tracked) { await camera(); notice('Correction marked. Click Fix to redo only this region.'); }
-      else notice('');
+      else notice(had ? 'Target marked. Click Track to analyze this clip again with the new mark.' : '');
     } catch (e) { if (sid === S.sid) fail(e); } finally { if (sid === S.sid) { S.pending = null; S.busy = false; ui(); } }
   });
 
@@ -695,8 +702,10 @@
   $('nextAlert').onclick = () => jump(1);
   $('track').onclick = act(async () => {
     const run = S.st.job && S.st.job.state === 'running';
+    const sid = S.sid;
     play(false); notice('');
-    S.st = await Engine.call(run ? 'cancel' : 'track', { sid: S.sid });
+    S.busy = true; ui();
+    try { const st = await Engine.call(run ? 'cancel' : 'track', { sid }); if (sid === S.sid) take(st); } finally { if (sid === S.sid) S.busy = false; }
     watch();
   });
   $('undo').onclick = act(async () => { S.st = await Engine.call('undo', { sid: S.sid }); if (!S.st.tracked) { S.cam = null; S.view = 'source'; } else await camera(); });
@@ -779,6 +788,7 @@
       if (cur.varying && cur.keys.length && !own) throw new Error('This clip already has your own Position animation. To protect your work, nothing was written. Remove the Position keyframes (or duplicate the clip) and click Apply again.');
       if (own && !own.exact && !force) { notice('You edited keyframes after the last Apply. Applying again replaces those edits (Revert brings them back).', 'warn', 'Replace', act(() => apply(true))); return; }
       await camera();
+      if (!S.cam) throw new Error('This clip has no finished track. Click Track, then Apply.');
       const state = buildState(own), c = S.cam, probe = [];
       const stepP = Math.floor(c.n / 240) | 1;
       for (let f = c.lo; f <= c.hi; f += stepP) probe.push(f);

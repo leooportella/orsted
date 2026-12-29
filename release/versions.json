@@ -25,15 +25,15 @@
       "open": { "macos": "open it from Window > Extensions.", "windows": "open it from Window > Extensions." },
       "disposable": ["support/cache", "support/logs"],
       "userData": ["support/applied.json", "support/attached.json", "support/prefs.json", "support/tracks"],
-      "version": "1.4.2",
+      "version": "1.4.3",
       "channel": "stable",
       "settings": 1,
       "premiere": { "minimum": "23.0", "verified": { "macos-arm64": ["26.0"] } },
       "date": "2026-12-28",
       "notes": [
-        "Fixed: the playhead could jump forward or back when you selected a text, a graphic or another clip in the timeline.",
-        "The panel now moves the playhead only when you use the panel.",
-        "Selected texts are read when you click the panel, not while you edit in the timeline."
+        "Fixed: the error “Cannot read properties of null (reading 'lo')” after marking a new target on a clip that was already tracked.",
+        "After a new mark on such a clip, the panel now asks you to click Track, and Apply waits for it.",
+        "Fixed: two quick clicks on Track could stop the analysis with an error."
       ],
       "known": {
         "windows-x64": ["On Windows the analysis runs on the processor, so it takes longer than on a Mac with Apple silicon."]

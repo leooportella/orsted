@@ -2,6 +2,13 @@
 
 Each tool has its own version. Dates and downloads are on the Releases page.
 
+## 2026-12-31
+
+### Orsted Curves 0.1.0-rc.6
+- Fixed: **Apply** and **Restore** could take many seconds, mostly when one curve replaced another or the sequence had many clips. Curves now asks Premiere for much less.
+- **Applied** appears as soon as the change is confirmed. When Premiere itself is busy, the panel says **Waiting for Premiere**.
+- A change that waited too long in line is dropped, and is never written later.
+
 ## 2026-12-29
 
 ### Orsted Curves 0.1.0-rc.5

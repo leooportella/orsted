@@ -1,12 +1,12 @@
 (() => {
-  const VERSION = '0.1.0-rc.5';
+  const VERSION = '0.1.0-rc.6';
   const path = require('path'), fs = require('fs'), cs = new CSInterface(), ROOT = cs.getSystemPath(SystemPath.EXTENSION), lib = n => require(path.join(ROOT, 'client/lib', n + '.js'));
   const Easing = lib('easing'), Core = lib('core'), Bridge = lib('bridge');
   const home = process.env.ORSTED_CV_HOME || Platform.support('curves'), $ = id => document.getElementById(id);
   Log.open(home, 'panel', VERSION);
   const linked = fs.existsSync(path.join(ROOT, '..', 'com.orsted.quicksearch', 'client', 'curves.js'));
   const core = Core.create({ call: Bridge.create({ evalScript: (c, f) => cs.evalScript(c, f), root: ROOT, log: Log.write }), home, log: Log.write }), library = core.library;
-  let settings = library.settings(), name = '', from = null, state = { code: 'NONE', text: Core.SAY.NONE, options: [] }, chosen = [], habit = null, notice = null, working = false, past = [], future = [], seen = 0, looking = null;
+  let settings = library.settings(), name = '', from = null, state = { code: 'NONE', text: Core.SAY.NONE, options: [] }, chosen = [], habit = null, notice = null, working = false, pending = false, past = [], future = [], seen = 0, looking = null;
 
   const el = (tag, o = {}, ...kids) => { const e = document.createElement(tag); for (const k of Object.keys(o)) if (k === 'on') for (const t of Object.keys(o.on)) e.addEventListener(t, o.on[t]); else if (k in e && k !== 'list') e[k] = o[k]; else e.setAttribute(k, o[k]); e.append(...kids); return e; };
   const picture = c => { const t = document.createElement('template'); t.innerHTML = Graph.icon(Easing, c); return t.content.firstChild; };
@@ -102,29 +102,30 @@
 
   const clash = (a, b) => a.token && b.token && (a.token.clip !== b.token.clip || a.token.seq !== b.token.seq);
   async function act(f) {
-    if (working) return;
+    if (working || pending) return;
+    pending = true;
+    const slow = setTimeout(() => tell('Waiting for Premiere'), 600), end = () => { clearTimeout(slow); pending = false; if (notice && notice.text === 'Waiting for Premiere') notice = null; };
     const shown = state, ids = chosen.slice(), fresh = await look();
-    if (working) return;
-    if (clash(shown, fresh) || ids.join() !== chosen.join()) { tell(ready() ? 'The target changed. Check it and press again' : '', false, 4000); if (!ready()) clearNotice(); return; }
-    working = true; clearNotice(); draw();
+    if (clash(shown, fresh) || ids.join() !== chosen.join()) { end(); tell(ready() ? 'The target changed. Check it and press again' : '', false, 4000); if (!ready()) clearNotice(); return; }
+    working = true; if (!(notice && notice.text === 'Waiting for Premiere')) clearNotice(); draw();
     let after = null;
     try { after = await f(fresh, ids); } catch (e) { Log.write('action.failed', { id: e.code, text: e.message, detail: e.detail }); after = { text: e.message, bad: true }; }
-    working = false;
-    await look();
+    working = false; end();
     if (after) tell(after.text, after.bad, after.bad ? 0 : 2600); else draw();
+    await look();
   }
 
   function apply() {
     if (!ready() || graph.busy) return;
     const c = graph.curve, n = name;
     return act(async (s, ids) => {
-      const r = await core.apply({ curve: c, name: n, ids, token: s.token });
+      const r = await core.apply({ curve: c, name: n, ids, token: s.token, fresh: s });
       Log.write('apply', { points: r.points, frames: r.frames, changed: r.changed, plan: r.plan, write: r.write, targets: r.names.length });
       const cut = r.clipped[0];
       return { text: cut ? `Applied. ${cut.name} stops at ${cut.limits[1]}` : 'Applied' };
     });
   }
-  function restore() { if ($('restore').disabled) return; return act(async (s, ids) => { await core.restore({ ids, token: s.token }); return { text: 'Restored' }; }); }
+  function restore() { if ($('restore').disabled) return; return act(async (s, ids) => { await core.restore({ ids, token: s.token, fresh: s }); return { text: 'Restored' }; }); }
 
   const flip = () => { const n = graph.curve, m = /^(.*) (In|Out)$/.exec(name), to = m && from ? library.FACTORY.find(q => q.name === m[1] + (m[2] === 'In' ? ' Out' : ' In')) : null; note(n); graph.set(Easing.reverse(n), { play: true }); if (to && JSON.stringify(Easing.check(to.curve)) === JSON.stringify(Easing.check(graph.curve))) label(to.name, to.id); else if (from && JSON.stringify(Easing.check(n)) === JSON.stringify(Easing.check(graph.curve))) label(name, from); else label(/ reversed$/.test(name) ? name.replace(/ reversed$/, '') : (name || 'Custom') + ' reversed', null); clearNotice(); remember(); tools(); if (!$('adjust').hidden) adjust(); };
 

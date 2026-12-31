@@ -50,9 +50,16 @@ class Param {
   put(l, type = 0) { this.keys = l.map(k => ({ t: String(k[0]), v: k[1], type: k[2] === undefined ? type : k[2] })); return this; }
 }
 
+function meter(world) {
+  const inner = new WeakMap(), open = v => inner.get(v) || v;
+  const close = v => Array.isArray(v) ? v.every(q => typeof q !== 'object') ? v : v.map(close) : v && typeof v === 'object' ? wrap(v) : v;
+  const wrap = o => { const p = new Proxy(o, { get(t, k) { if (typeof k === 'symbol') return t[k]; const v = t[k]; if (typeof v === 'function') return (...a) => { world.ops++; return close(v.apply(t, a.map(open))); }; world.ops++; return Array.isArray(v) || (v && typeof v === 'object') ? wrap(v) : v; }, set(t, k, v) { world.ops++; t[k] = v; return true; } }); inner.set(p, o); return p; };
+  return { wrap, Time: function () { return wrap(new Time()); } };
+}
+
 class World {
-  constructor({ version = '26.0.0', english = true, fps = null, tb = 4233600000, w = 1920, h = 1080, project = '/x/Test.prproj' } = {}) {
-    Object.assign(this, { version, english, tb, w, h, writes: 0, failAt: 0, calls: [], next: 1, before: null, delay: 0, dead: false, playhead: '0' });
+  constructor({ metered = false, version = '26.0.0', english = true, fps = null, tb = 4233600000, w = 1920, h = 1080, project = '/x/Test.prproj' } = {}) {
+    Object.assign(this, { version, english, tb, w, h, writes: 0, failAt: 0, calls: [], ops: 0, next: 1, before: null, delay: 0, dead: false, playhead: '0' });
     this.sequences = [this.sequence('Main')];
     this.active = this.sequences[0];
     this.projectId = 'p-1'; this.path = project;
@@ -66,7 +73,8 @@ class World {
         },
       },
     };
-    this.context = vm.createContext({ app, Time, File: class { constructor(f) { this.f = f; } open() { return fs.existsSync(this.f); } read() { return fs.readFileSync(this.f, 'utf8'); } close() {} } });
+    const m = metered ? meter(this) : null;
+    this.context = vm.createContext({ app: m ? m.wrap(app) : app, Time: m ? m.Time : Time, File: class { constructor(f) { this.f = f; } open() { return fs.existsSync(this.f); } read() { return fs.readFileSync(this.f, 'utf8'); } close() {} } });
     vm.runInContext(fs.readFileSync(World.jsx, 'utf8'), this.context, { filename: 'curves.jsx' });
     this.major = major;
   }

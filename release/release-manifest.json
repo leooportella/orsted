@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "signature": {"key": "release-2026", "value": "Dt3hLBHbA070zIULkDP9f0xD65knZ/EpbMhpd5Wu+p6V9v+968zX1PNHE2eW9eYBeA5QSEJzsbi3rjxOk++UDQ=="},
- "serial": 29976293,
+ "signature": {"key": "release-2026", "value": "ENp++IR5oJgkPf9q4uY5bAJxZ6pzQkMwA4pGy7RmkwVQDBBe1iK6GbQm/xvf263migQ2H/1DondtOinZ5VWzAw=="},
+ "serial": 29979222,
  "launcher": [
   {
    "version": "0.5.1",
@@ -1375,6 +1375,57 @@
    "symbol": "point.topleft.down.curvedto.point.bottomright.up",
    "glyph": "M2.5 13 C9.5 13 6.5 3 13.5 3 M2.5 13 H7 M13.5 3 H9",
    "releases": [
+    {
+     "version": "0.1.0-rc.6",
+     "bundleVersion": "0.1.0",
+     "channel": "rc",
+     "date": "2026-12-31",
+     "notes": "- Fixed: Apply could take many seconds in some projects. It now asks Premiere for much less, and says when Premiere is busy.\n- Drag the line, its ends or its handles to draw a curve, and click Apply to use it between two keyframes.\n- Apply another curve at any time. It takes the place of the one before.\n- Restore takes the curve off and keeps your keyframes as they were.\n- Works with Position, Scale, Rotation, Opacity, Transform and other number controls.\n- Save a curve with one click. Your own curves come first, before the presets.",
+     "known": [],
+     "settings": 1,
+     "premiere": {
+      "minimum": "23.0",
+      "verified": {
+       "macos-arm64": [
+        "26.0"
+       ]
+      }
+     },
+     "packages": {
+      "macos-arm64": {
+       "minimumOS": "14.0",
+       "components": [
+        {
+         "id": "extension",
+         "file": "Orsted-Curves-0.1.0-rc.6-macOS-arm64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/curves-v0.1.0-rc.6/Orsted-Curves-0.1.0-rc.6-macOS-arm64-extension.tar.gz",
+         "sha256": "e1b79005c5f4d32f823e000d80796cd3c41499ae624e3cef43b1ef96ae720bff",
+         "size": 186930,
+         "installedSize": 463862,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": []
+      },
+      "windows-x64": {
+       "minimumOS": "10.0.17763",
+       "components": [
+        {
+         "id": "extension",
+         "file": "Orsted-Curves-0.1.0-rc.6-Windows-x64-extension.tar.gz",
+         "url": "https://github.com/leooportella/orsted/releases/download/curves-v0.1.0-rc.6/Orsted-Curves-0.1.0-rc.6-Windows-x64-extension.tar.gz",
+         "sha256": "e1b79005c5f4d32f823e000d80796cd3c41499ae624e3cef43b1ef96ae720bff",
+         "size": 186930,
+         "installedSize": 463862,
+         "kind": "archive",
+         "target": "extension"
+        }
+       ],
+       "required": []
+      }
+     }
+    },
     {
      "version": "0.1.0-rc.5",
      "bundleVersion": "0.1.0",

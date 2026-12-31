@@ -6,7 +6,7 @@ Simple on the surface. Powerful underneath.
 
 | Tool | What it does |
 |---|---|
-| **Orsted Tracker** | Automatic motion tracking and keyframe generation for Premiere Pro. |
+| **Orsted Tracker** | Automatic motion tracking. Keeps a character centered, and attaches text, images and layers to it. |
 | **Orsted Quick Search** | Find and apply effects, presets and editing commands instantly. |
 | **Orsted Downloader** | Download authorized media and import it directly into your editing workflow. |
 | **Orsted Curves** | Create and apply custom easing curves between keyframes. Release candidate. |
@@ -19,23 +19,27 @@ You install, update and remove each one on its own with **Orsted Launcher**.
 
 > On macOS, Orsted is tested in Premiere Pro 2026. On Windows, it is tested automatically without Premiere Pro, and use in the real Premiere Pro 2026 has been limited. Other versions are not tested.
 
-**Tracker.** Click the subject. Track. Apply.
+**Tracker.** Click the subject. Track. Apply. Keep it centered, or attach text and images to it.
 
-<img src="docs/screenshots/tracker.gif" alt="Marking a dragon, tracking it, and applying Position keyframes" width="480">
+<img src="docs/screenshots/tracker.gif" alt="A text attached above the head of a character follows it in Premiere Pro" width="640">
 
 **Quick Search.** Open. Type. Apply. Gone.
 
-<img src="docs/screenshots/quick-search.gif" alt="Typing in Quick Search" width="560">
+<img src="docs/screenshots/quick-search.gif" alt="Typing black in Quick Search applies the Black & White effect to the selected clip" width="640">
 
 **Downloader.** Copy. Download. Edit.
 
-<img src="docs/screenshots/downloader.gif" alt="Trimming and downloading a video" width="560">
+<img src="docs/screenshots/downloader.gif" alt="Selecting three seconds of a video and downloading them into the project" width="560">
 
-<sub>Gameplay footage: [Danvacraft](https://www.youtube.com/@danvalongplays). Waiting times are shortened, and the Downloader reads a saved copy of the video.</sub>
+**Curves.** Draw the movement between two keyframes. Release candidate, not fully tested on Windows yet.
+
+<img src="docs/screenshots/curves.gif" alt="A curve is drawn and applied to a zoom between two keyframes" width="640">
+
+<sub>Recorded in Premiere Pro 2026 on a Mac, in Portuguese. Waiting times are shortened.</sub>
 
 **Launcher.** One place to install, update and go back.
 
-<img src="docs/screenshots/launcher.png" alt="Orsted Launcher with the three tools installed" width="560">
+<img src="docs/screenshots/launcher.png" alt="Orsted Launcher with the four tools installed" width="560">
 
 ## Install
 

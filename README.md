@@ -23,6 +23,8 @@ You install, update and remove each one on its own with **Orsted Launcher**.
 
 <img src="docs/screenshots/tracker.gif" alt="A text attached above the head of a character follows it in Premiere Pro" width="640">
 
+<img src="docs/screenshots/attach-image.gif" alt="Pixel sunglasses attached to the face of a character stay on it in Premiere Pro" width="640">
+
 **Quick Search.** Open. Type. Apply. Gone.
 
 <img src="docs/screenshots/quick-search.gif" alt="Typing black in Quick Search applies the Black & White effect to the selected clip" width="640">
